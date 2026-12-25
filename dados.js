@@ -33,6 +33,7 @@ const OBRAS={
  parede:{n:'Parede de madeira',c:{madeira:3},l:1,hp:90,d:'Segura os infectados do lado de fora.',s:P('M3 5h18v15H3z','#8a5227')+L('M3 10h18M3 15h18','#5a2f12',1.5)},
  janela:{n:'Parede com janela',c:{madeira:4},l:1,hp:80,troca:'parede',d:'Segura os infectados e deixa ver e atirar para fora.',s:P('M3 5h18v15H3z','#8a5227')+P('M7 8h10v7H7z','#bfe0ea')+L('M12 8v7M7 11.500h10','#5a2f12',1.300)+L('M6 7.500h12M6 15.500h12','#c98f50',1.500)},
  porta:{n:'Porta',c:{madeira:4},l:1,hp:90,d:'Só você passa por ela.',s:P('M5 3h14v18H5z','#b87a3c')+P('M15 11h2v3h-2z','#ffc21f')},
+ portaf:{n:'Porta reforçada',c:{madeira:4,ferro:2},l:4,hp:260,troca:'porta',d:'Porta com barras de ferro. Aguenta quase o triplo da porta comum.',s:P('M5 3h14v18H5z','#8a5227')+L('M9.700 3v18M14.300 3v18','#5a2f12',1)+L('M4 7.500h16M4 16.500h16','#5f6b74',3)+L('M4 6.700h16M4 15.700h16','#c0cbd2',1)+P('M15 10.500h2v3h-2z','#ffc21f')},
  piso:{n:'Piso',c:{madeira:2},l:1,floor:1,d:'Deixa o abrigo com cara de casa.',s:P('M3 3h18v18H3z','#c98f50')+L('M3 9h18M3 15h18','#94602c',1.2)},
  fogueira:{n:'Fogueira',c:{madeira:5,pedra:3},l:1,hp:60,light:210,d:'Assa carne e ilumina a noite.',s:P('M12 3c6 6 6 14 0 15-6-1-6-8 0-15z','#f0752a')+P('M12 10c3 3 2 7 0 8-2-1-3-5 0-8z','#ffd35a')+L('M5 20l14-2M5 18l14 2','#6a3b18')},
  bau:{n:'Baú',c:{madeira:8},l:2,hp:80,d:'Guarda itens. O que fica nele não se perde.',s:P('M3 8c0-4 18-4 18 0v12H3z','#8a5227')+P('M3 11h18v2H3z','#5a2f12')+P('M10 10h4v5h-4z','#ffc21f')},
