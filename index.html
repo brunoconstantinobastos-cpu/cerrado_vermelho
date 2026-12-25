@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Cerrado Vermelho</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5d2316">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/192.png"><link rel="apple-touch-icon" href="icones/180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cerrado"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>window.CVAPP=1</script>
+<style>
+@font-face {
+  font-family: 'Lilita One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fontes/lilita-one_0.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fontes/nunito-sans_1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fontes/nunito-sans_1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(fontes/nunito-sans_1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Saira Stencil One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fontes/saira-stencil-one_2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root{color-scheme:light;/* áreas cobertas pela câmera e pela barra do app */--at:env(safe-area-inset-top,0px);--ad:env(safe-area-inset-right,0px);--ab:env(safe-area-inset-bottom,0px);--ae:env(safe-area-inset-left,0px);--bone:#f6e6c6;--bone2:#e8cf9f;--ink:#34160f;--terra:#9c3b21;--ipe:#ffc21f;--leaf:#4f7a3a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#5d2316;color:var(--ink);font:700 16px/1.4 "Nunito Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+h1,h2,h3{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#c3{position:fixed;inset:0;width:100%;height:100%;display:block}
+.av{display:grid;grid-template-columns:minmax(80px,168px) minmax(196px,1fr);gap:12px;align-items:start;margin-bottom:8px}.av img{width:100%;border-radius:14px;display:block}
+.vo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;max-width:460px}.vo input{width:100%;height:44px;margin:0;accent-color:var(--terra)}
+.tc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,132px) minmax(0,132px);gap:7px 8px;align-items:center}.tc button{min-height:44px;padding:4px 6px;border-radius:9px;background:var(--bone2);font-size:15px;line-height:1.15}.tc button:hover{background:#dfc08a}.tc .vz{background:none;box-shadow:inset 0 0 0 1.5px #b8965c;font-weight:500}.tc .on{background:var(--ipe)}#tav{margin:10px 0 0;color:#8a3018}#tav:empty{display:none}
+.rs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}.rs button{padding:0;border-radius:14px;overflow:hidden;background:var(--bone2);border:4px solid transparent}.rs button[aria-pressed=true]{border-color:var(--ipe)}.av .eq{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;font-size:12px}.av .eq .slot{width:58px}.rs img{width:100%;display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;inset:var(--at) var(--ad) 0 var(--ae);pointer-events:none}
+#hud button{pointer-events:auto}
+#stats{position:absolute;left:10px;top:10px;width:min(40vw,190px);display:grid;gap:5px}
+.bar{position:relative;height:30px;border-radius:9px;background:#34160fcc;overflow:hidden;padding:0;text-align:left;color:#fff;font-size:14px}
+.bar i{position:absolute;inset:3px auto 3px 3px;border-radius:6px;width:0}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 9px;text-shadow:0 1px 2px #0009}
+#bxp{height:22px;font-size:13px}
+#where{position:absolute;left:10px;top:142px;color:#fff;text-shadow:0 1px 3px #000c;font-size:14px;max-width:46vw}
+#where b{display:block;font-weight:800}#where .ja{width:max-content;max-width:100%;margin-top:3px;padding:1px 8px;border-radius:7px;background:#b3261a;text-shadow:none}
+#quest{position:absolute;left:10px;top:212px;max-width:min(52vw,250px);background:var(--bone);border-radius:10px;padding:7px 11px;font-size:14px;line-height:1.25;text-align:left}#quest small{display:block;font-size:13px;color:#8a3018;margin-top:2px}
+#tabs{position:absolute;right:10px;top:10px;display:grid;grid-template-columns:repeat(2,76px);gap:7px}
+#tabs button,.act{background:var(--bone);border-radius:12px;box-shadow:0 3px 0 #34160faa}
+#tabs button{height:46px;font-size:14px;font-weight:800}
+#acts{position:absolute;right:14px;bottom:max(18px,var(--ab));width:204px;height:176px}
+.act{position:absolute;border-radius:50%;font-weight:800;font-size:14px;line-height:1.1;padding:4px;touch-action:none!important}
+#bAtk{width:100px;height:100px;right:0;bottom:0;background:var(--ipe);font:400 20px "Lilita One",sans-serif}
+#bUse{width:82px;height:82px;right:108px;bottom:0}
+#bAuto{width:66px;height:66px;right:18px;bottom:108px}
+#bTroca{width:66px;height:66px;right:102px;bottom:94px;padding:0}#bTroca svg{width:42px;height:42px;display:block;margin:auto}#bTroca b{position:absolute;right:2px;bottom:0;min-width:24px;padding:1px 5px;border-radius:10px;background:var(--terra);color:#fff;font-size:13px;text-align:center}
+.tit{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.tit h3{margin:0}.org{width:48px;height:44px;border-radius:12px;background:var(--ipe);box-shadow:0 3px 0 #34160faa;display:grid;place-items:center}.org:disabled{opacity:.4}.org svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#bAuto.on{background:var(--leaf);color:#fff}
+.act:active,#tabs button:active{transform:translateY(2px);box-shadow:none}
+.act:disabled{opacity:.5}
+#build{position:absolute;left:10px;right:10px;bottom:max(14px,var(--ab));background:var(--bone);border-radius:14px;padding:10px;pointer-events:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#build p{margin:0;flex:1 1 160px;font-size:14px}
+#toast{position:fixed;z-index:9;pointer-events:none;left:50%;top:32%;transform:translateX(-50%);width:max-content;max-width:84vw;text-align:center;background:#34160fe6;color:#fff;border-radius:12px;padding:9px 16px;opacity:0;transition:opacity .2s}
+#toast.on{opacity:1}
+.btn{min-height:44px;padding:8px 16px;border-radius:11px;background:var(--ipe);font-weight:800;box-shadow:0 3px 0 #b77f00}
+.btn.alt{background:var(--bone2);box-shadow:0 3px 0 #b8965c}.btn.red{background:var(--terra);color:#fff;box-shadow:0 3px 0 #5d2316}
+.btn:disabled{filter:grayscale(1);opacity:.55;cursor:default}
+#veil{position:fixed;inset:0;background:#34160f99;display:flex;align-items:center;justify-content:center;padding:max(10px,var(--at)) max(10px,var(--ad)) max(10px,var(--ab)) max(10px,var(--ae))}
+#panel{background:var(--bone);border-radius:18px;width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+#ptop{display:flex;align-items:center;justify-content:space-between;background:var(--terra);color:#fff;padding:8px 8px 8px 18px}
+#ptop h2{font-size:26px}#ptop button{width:44px;height:44px;border-radius:11px;background:#34160f55;font-size:24px;color:#fff}
+#pbody{overflow-y:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch}
+#pbody p{margin:0 0 10px}#pbody h3{font-size:20px;margin:14px 0 8px}#pbody h3:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px}
+.slot{aspect-ratio:1;border-radius:11px;background:var(--bone2);position:relative;padding:7px;display:block;width:100%}
+.slot svg,.ic svg{width:100%;height:100%;display:block}
+.slot b{position:absolute;right:5px;bottom:2px;font-size:14px;text-shadow:0 0 3px var(--bone),0 0 3px var(--bone)}
+.slot u{position:absolute;left:6px;right:6px;bottom:4px;height:4px;border-radius:2px;background:#34160f44}.slot u i{display:block;height:100%;border-radius:2px;background:var(--leaf)}
+.slot.sel{box-shadow:0 0 0 3px var(--terra)}
+#info{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0;min-height:48px}#info p{flex:1 1 190px;margin:0}
+h3.tj{margin:18px 0 2px;font-size:18px}h3.tj small{display:block;font-size:13px;font-weight:500}
+.eq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px;text-align:center}.eq .slot{width:62px;margin:0 auto 3px}
+.row{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #34160f26}
+.ic{width:50px;height:50px;background:var(--bone2);border-radius:11px;padding:6px}
+.ing{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:5px}.ing span{display:inline-flex;align-items:center;gap:5px;background:var(--bone2);border-radius:8px;padding:2px 8px 2px 4px;font-size:14px;line-height:1.2;font-weight:500}.ing svg{width:24px;height:24px;flex:none}.ing b{white-space:nowrap}.ing .no{color:#8f1f0e;box-shadow:inset 0 0 0 1.5px #a12612}
+.row small{display:block;font-size:14px;font-weight:500}.row small.no{color:#a12612;font-weight:700}
+.nvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}.nvs .btn{padding:6px 4px;line-height:1.15}.nvs small{font-size:13px!important;font-weight:700!important}.nv2{background:#f08a3c;box-shadow:0 3px 0 #a1521a}.nv3{background:#c23a24;color:#fff;box-shadow:0 3px 0 #6e1a0e}
+.stk{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+#start{position:fixed;inset:0;overflow:hidden;color:#fff3da;background:#6b2430 url(tex/capa_v.jpg) center/cover}
+@media(orientation:landscape){#start{background-image:url(tex/capa_h.jpg)}}
+#start.viva{background:none}
+#start::before{content:"";position:absolute;inset:0;background:linear-gradient(#1c0a12b3,#1c0a1200 34%,#1c0a1200 56%,#160709d9 86%)}
+#sbox{position:absolute;inset:0;display:flex;flex-direction:column;padding:max(7vh,28px,var(--at) + 8px) max(22px,var(--ad)) max(4vh,22px,var(--ab)) max(22px,var(--ae))}
+#sbox h1{font:400 clamp(44px,min(16.5vw,10.5vh),96px)/.88 "Saira Stencil One","Arial Black",sans-serif;letter-spacing:-.01em;text-shadow:0 3px 18px #1c0a1299}#sbox h1 span{display:block}
+#spe{margin-top:auto;display:grid;gap:10px;width:100%;max-width:420px}
+#sinfo{margin:0;font-size:17px;text-shadow:0 1px 6px #000}
+#bGo{min-height:62px;font:400 27px "Saira Stencil One","Arial Black",sans-serif;color:#2a0f08;background:#ffc21f;border-radius:8px;box-shadow:inset 0 2px 0 #ffe48a,inset 0 -4px 0 #c98608,0 6px 20px #0007}#bGo:active{transform:translateY(2px)}
+#sl{display:flex;gap:10px}#sl .btn{flex:1;min-height:50px;border-radius:8px;color:#fff3da;background:#2a1014cc;box-shadow:inset 0 0 0 1.5px #ffd9a066}
+#pg3{height:5px;border-radius:3px;background:#fff3da33;overflow:hidden}#pg3 i{display:block;height:100%;width:0;background:#ffc21f}
+#spe small{display:block;font-size:13px;line-height:1.35;text-shadow:0 1px 4px #000}#spe small:empty{display:none}
+@media(orientation:landscape){#sbox{padding:max(6vh,18px,var(--at) + 4px) max(5vw,24px,var(--ad)) max(6vh,18px,var(--ab)) max(5vw,24px,var(--ae))}#sbox h1{font-size:clamp(34px,min(9vw,(100vh - var(--at) - var(--ab))*.18),124px)}#spe{max-width:min(42vw,420px)}#start::before{background:linear-gradient(90deg,#160709d9,#1c0a1280 34%,#1c0a1200 62%)}}
+@media(orientation:landscape) and (max-height:480px){#spe{gap:7px}#bGo{min-height:50px;font-size:23px}#sl .btn{min-height:44px;padding:4px 10px}#sinfo{font-size:15px}}
+@media(max-height:480px){#stats{width:170px;gap:3px}.bar{height:24px}#bxp{height:20px}#where{top:120px}#quest{top:auto;left:194px;top:10px;max-width:min(32vw,100vw - 541px - var(--ae) - var(--ad))}#tabs{grid-template-columns:repeat(4,76px)}}
+@media(max-width:700px) and (max-height:480px){#tabs{grid-template-columns:repeat(3,76px)}#quest{max-width:min(32vw,100vw - 458px - var(--ae) - var(--ad))}}
+textarea{display:block;width:100%;resize:none;border:0;border-radius:10px;padding:10px 12px;background:#fffaf0;color:var(--ink);box-shadow:inset 0 0 0 1.5px #b8965c;font:500 16px/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:text;-webkit-user-select:text}#cAv{margin:8px 0 0!important;color:#8f1f0e}#cAv:empty{display:none}
+</style></head><body>
+<canvas id="c3" hidden aria-hidden="true"></canvas><canvas id="cv" aria-label="Mundo do jogo"></canvas>
+<div id="hud" hidden>
+ <div id="stats">
+  <button class="bar" id="bhp"><i style="background:#d8402a"></i><span><em style="font-style:normal">Vida</em><b></b></span></button>
+  <button class="bar" id="bfo"><i style="background:#c9801b"></i><span><em style="font-style:normal">Fome</em><b></b></span></button>
+  <button class="bar" id="bwa"><i style="background:#2c86a8"></i><span><em style="font-style:normal">Sede</em><b></b></span></button>
+  <div class="bar" id="bxp"><i style="background:#6d8f3c"></i><span><em style="font-style:normal"></em><b></b></span></div>
+ </div>
+ <div id="where"><span id="onde"></span><b id="horda"></b></div><button id="quest"><span></span><small>Toque para ver a dica</small></button>
+ <div id="tabs"><button data-p="bag">Mochila</button><button data-p="craft">Criar</button><button data-p="build">Construir</button><button data-p="map">Mapa</button><button data-p="menu" style="grid-column:-2">Menu</button></div>
+ <div id="acts"><button class="act" id="bTroca" hidden></button><button class="act" id="bAuto">Auto</button><button class="act" id="bUse">Usar</button><button class="act" id="bAtk">Atacar</button></div>
+ <div id="build" hidden><p id="btxt"></p><button class="btn alt" id="bDem">Demolir</button><button class="btn" id="bEnd">Concluir</button></div>
+</div>
+<div id="start">
+ <div id="sbox"><h1><span>Cerrado</span><span>Vermelho</span></h1>
+  <div id="spe"><p id="sinfo">Colete, construa seu abrigo e sobreviva aos infectados.</p>
+   <button class="btn" id="bGo" disabled>Carregando…</button>
+   <div id="pg3" hidden><i></i></div><small id="v3" role="status"></small>
+   <div id="sl"><button class="btn" id="b2d" hidden>Entrar já em 2D</button><button class="btn" id="bNew" hidden>Novo jogo</button><button class="btn" id="bImp" hidden>Trazer progresso</button><button class="btn" id="bCfg">Ajustes</button></div>
+   <button class="btn" id="bAtu" hidden>Atualizar o jogo</button><small id="offline" role="status"></small><small id="cloud">Procurando seu progresso salvo…</small></div></div>
+</div>
+<div id="toast" role="status"></div>
+<div id="veil" hidden><div id="panel" role="dialog" aria-modal="true"><div id="ptop"><h2 id="ptitle"></h2><button id="pclose" aria-label="Fechar">×</button></div><div id="pbody"></div></div></div>
+<script src="dados.js"></script><script src="realista.js"></script><script src="som.js"></script><script src="jogo.js"></script><script src="app.js"></script>
+</body></html>
