@@ -530,7 +530,7 @@ function desenha(dt=.016){
 let uiT=0;
 function hud(){
   const b=(id,v,t)=>{const e=$(id);e.querySelector('i').style.width=`calc(${clamp(v,0,100)}% - ${clamp(v,0,100)*.06}px)`;e.querySelector('b').textContent=t};
-  b('bhp',S.hp,Math.ceil(S.hp));b('bfo',S.food,Math.ceil(S.food));b('bwa',S.water,Math.ceil(S.water));b('bxp',S.xp/xpMax()*100,`${S.xp}/${xpMax()}`);$('bxp').querySelector('em').textContent='Nível '+S.lvl;
+  b('bhp',S.hp,Math.ceil(S.hp));b('bfo',S.food,Math.ceil(S.food));b('bwa',S.water,Math.ceil(S.water));b('bxp',S.xp/xpMax()*100,`${S.xp}/${xpMax()}`);$('bxp').querySelector('em').textContent='Nível '+S.lvl;if(panel=='bag'){b('mhp',S.hp,Math.ceil(S.hp));b('mfo',S.food,Math.ceil(S.food));b('mwa',S.water,Math.ceil(S.water))}
   const t=S.clock%DIA,r=Math.ceil(t<NOITE?NOITE-t:DIA-t);$('onde').textContent=`${REGIOES[Z.id].n}${Z.nv>1?' nível '+Z.nv:''}, dia ${dia(S.clock)}. ${t<NOITE?'Anoitece':'Amanhece'} em ${r/60|0}:${String(r%60).padStart(2,'0')}`;const h=txtH();$('horda').textContent=h;$('horda').className=/^P/.test(h)?'':'ja';
   const m=MISSOES[S.m];$('quest').hidden=!m||!!obra;guiaM=alvoMissao();if(m)$('quest').firstChild.textContent=m[0]+(m[2]>1?` (${Math.min(m[2],S.ct[m[1]]||0)}/${m[2]})`:'');
   const a=desenha.a;$('bUse').textContent=a?a.nome:'Usar';$('bUse').disabled=!a;
@@ -564,7 +564,7 @@ function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.05,(t-last)/
 
 /* ---------- painéis ---------- */
 let sel=null,bau=null,estacao=null;
-function open(p,t,h){if(p!=panel){capt=null;tecAv=''}panel=p;hold={};joy=null;keys={};$('ptitle').textContent=t;$('pbody').innerHTML=h;$('veil').hidden=false;$('pclose').hidden=p=='sync'||p=='janela'}
+function open(p,t,h){if(p!=panel){capt=null;tecAv=''}panel=p;hold={};joy=null;keys={};$('ptitle').textContent=t;$('pbody').innerHTML=h;$('veil').hidden=false;$('mst').hidden=p!='bag';if(p=='bag')hud();$('pclose').hidden=p=='sync'||p=='janela'}
 function fecha(){if(panel=='sync'||panel=='janela')return;capt=null;panel=null;sel=null;$('veil').hidden=true;hud();save()}
 const slot=(s,i,l)=>s?`<button class="slot ${sel&&sel[0]==l&&sel[1]==i?'sel':''}" data-s="${l}:${i}" aria-label="${ITENS[s.id].n}, ${s.n}"><svg viewBox="0 0 24 24">${ITENS[s.id].s}</svg>${ITENS[s.id].dur?`<u><i style="width:${s.d/ITENS[s.id].dur*100}%"></i></u>`:s.n>1?`<b>${s.n}</b>`:''}</button>`:'<div class="slot"></div>';
 const grade=(L,m,l)=>`<div class="grid">${Array.from({length:Math.max(m,L.length)},(_,i)=>slot(L[i],i,l)).join('')}</div>`;
