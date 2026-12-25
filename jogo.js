@@ -17,7 +17,22 @@ const novo=rev=>({v:1,rev,clock:20,lvl:1,xp:0,hp:100,food:90,water:85,bag:[],eq:
 const SID=Math.random().toString(36).slice(2);
 let doc=null,cloudOK=false,remote=null,writing=false,pend=false,frozen=false,lastRev=0;
 const readLocal=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
-function save(){if(!S||frozen)return;S.rev++;saveT=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}push()}
+/* gravação no aparelho: o localStorage é imediato, mas o navegador só o grava de vez depois de alguns segundos.
+   O IndexedDB confirma quando gravou, então fechar o app logo em seguida não perde nada. */
+let banco=null,noDisco=null,gravando=null,fila=null;
+const pedido=q=>new Promise((r,x)=>{q.onsuccess=()=>r(q.result);q.onerror=()=>x(q.error)}),prazo=(p,ms)=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x(Error('demorou')),ms))]);
+const abreBanco=()=>banco||=(()=>{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('jogo');return pedido(q)})();
+async function doDisco(k){try{const b=await prazo(abreBanco(),2500),v=await prazo(pedido(b.transaction('jogo').objectStore('jogo').get(k)),2500);return v?JSON.parse(v):null}catch{return null}}
+async function noBanco(k,t){const b=await abreBanco();let x;try{x=b.transaction('jogo','readwrite',{durability:'strict'})}catch{x=b.transaction('jogo','readwrite')}await new Promise((r,e)=>{x.oncomplete=r;x.onerror=x.onabort=()=>e(x.error);x.objectStore('jogo').put(t,k)})}
+// só a versão mais nova espera na fila
+function grava(t){fila=t;return gravando||=(async()=>{try{while(fila){const t=fila;fila=null;await noBanco('atual',t)}}catch{}gravando=null})()}
+// a última janela em que se entrou no jogo é a dona do salvamento; as outras param de gravar por cima
+const DONO=KEY+'-dono',assumeDono=()=>{try{localStorage.setItem(DONO,SID)}catch{}},souDono=()=>{try{const d=localStorage.getItem(DONO);return!d||d==SID}catch{return true}};
+// cópias automáticas: uma por dia de jogo e a cada entrada, as 8 mais recentes
+let copias=[],copiaD=0;function copia(s){const u=copias[0]?.s;copiaD=dia(s.clock);if(u&&u.lvl==s.lvl&&dia(u.clock)==copiaD)return;copias=[{t:Date.now(),s:JSON.parse(JSON.stringify(s))},...copias].slice(0,8);noBanco('copias',JSON.stringify(copias)).catch(()=>{})}
+function save(){if(!S||frozen)return;if(!souDono()){frozen=true;return open('janela','O jogo continuou em outra janela','<p>Você abriu o jogo em outro lugar deste aparelho, e o progresso está sendo salvo por lá. Esta janela parou de salvar para não apagar nada.</p><div class="stk"><button class="btn" data-a="aqui">Continuar aqui</button></div>')}
+  S.rev++;saveT=0;const t=JSON.stringify(S);try{localStorage.setItem(KEY,t)}catch{}grava(t);if(dia(S.clock)!=copiaD)copia(S);push()}
+async function continuaAqui(){noDisco=await doDisco('atual');S=[readLocal(),noDisco,S].filter(s=>s?.v===1).sort((a,b)=>b.rev-a.rev)[0];noDisco=null;frozen=false;comeca(false)}
 async function push(){
   if(!cloudOK||!S||frozen)return; if(writing){pend=true;return}
   writing=true;pend=false;const rev=S.rev;
@@ -61,13 +76,15 @@ let trazido=null,codigo='';const ANTES=KEY+'-antes',quem=s=>`dia ${dia(s.clock)}
 function telaProg(){const s=atual(),g=guardado(),outro=APP?'no Claude':'no app';codigo='';
   open('prog','Levar progresso',`<h3>Levar daqui</h3>${s?`<p style="font-weight:500">Seu jogo aqui: ${quem(s)}. Copie o código e cole nesta mesma tela ${outro}.</p><textarea id="cSai" readonly rows="2" aria-label="Código do seu progresso">Preparando…</textarea><div class="stk"><button class="btn" data-a="copiacod">Copiar código</button></div>`:'<p style="font-weight:500">Ainda não há progresso neste aparelho.</p>'}
   <h3>Trazer para cá</h3><p style="font-weight:500">Cole o código que você copiou ${outro}.</p><textarea id="cEntra" rows="3" placeholder="CV1…" aria-label="Código para trazer" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p id="cAv" role="status"></p><div class="stk"><button class="btn" data-a="lecod">Conferir código</button></div>
-  ${g?`<h3>Desfazer</h3><p style="font-weight:500">Antes da última troca, o jogo aqui estava no ${quem(g)}.</p><div class="stk"><button class="btn alt" data-a="desfazcod">Voltar para ele</button></div>`:''}`);
+  ${g?`<h3>Desfazer</h3><p style="font-weight:500">Antes da última troca, o jogo aqui estava no ${quem(g)}.</p><div class="stk"><button class="btn alt" data-a="desfazcod">Voltar para ele</button></div>`:''}
+  ${copias.length?`<h3>Cópias automáticas</h3><p style="font-weight:500">O jogo guarda sozinho os últimos momentos neste aparelho.</p>${copias.map((c,i)=>`<div class="cop"><span>${quem(c.s)}<small>${new Date(c.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></span><button class="btn alt" data-a="copia${i}">Voltar</button></div>`).join('')}`:''}`);
   if(s){if(playing)save();fazCodigo(s).then(c=>{codigo=c;const e=$('cSai');if(e)e.value=c})}}
 async function copiaCod(){const e=$('cSai');if(!codigo||!e)return;let ok=false;try{await navigator.clipboard.writeText(codigo);ok=true}catch{e.focus();e.select();try{ok=document.execCommand('copy')}catch{}}aviso(ok?'Código copiado':'Não consegui copiar. Segure o dedo no código e escolha Copiar.')}
 async function lerCod(){const t=$('cEntra').value;$('cAv').textContent='';try{trazido=await leCodigo(t)}catch(e){const a=$('cAv');if(a)a.textContent=typeof e=='string'?e:'Não consegui ler o código.';return}
   const s=atual();open('trazer','Trazer este progresso?',`<p>O código tem um jogo no <b>${quem(trazido)}</b>.</p><p>${s?`Ele vai substituir o jogo daqui, que está no <b>${quem(s)}</b>. Dá para desfazer nesta mesma tela.`:'Não há outro jogo aqui para substituir.'}</p><div class="stk"><button class="btn" data-a="usacod">Usar este progresso</button><button class="btn alt" data-a="p:prog">Cancelar</button></div>`)}
-function assume(s){const a=atual();if(!s)return;s=JSON.parse(JSON.stringify(s));s.rev=Math.max(S?.rev||0,remote?.rev||0,readLocal()?.rev||0,hotData?.rev||0)+1;delete s.cr;try{a?localStorage.setItem(ANTES,JSON.stringify(a)):localStorage.removeItem(ANTES);localStorage.setItem(KEY,JSON.stringify(s))}catch{}
-  trazido=null;remote=null;hotData=null;frozen=false;if(playing){S=s;comeca(false)}else{panel=null;$('veil').hidden=true;ready()}aviso('Progresso trazido: '+quem(s))}
+async function assume(s){const a=atual();if(!s)return;s=JSON.parse(JSON.stringify(s));s.rev=Math.max(S?.rev||0,remote?.rev||0,readLocal()?.rev||0,noDisco?.rev||0,hotData?.rev||0)+1;delete s.cr;if(a)copia(a);assumeDono();noDisco=null;try{a?localStorage.setItem(ANTES,JSON.stringify(a)):localStorage.removeItem(ANTES);localStorage.setItem(KEY,JSON.stringify(s))}catch{}
+  const ok=grava(JSON.stringify(s));
+  trazido=null;remote=null;hotData=null;frozen=false;if(playing){S=s;comeca(false)}else{panel=null;$('veil').hidden=true;ready()}copia(s);await prazo(ok,3000).catch(()=>{});aviso('Progresso trazido e salvo: '+quem(s))}
 async function cloud(){
   if(APP){status('Progresso salvo neste aparelho.');return ready()}
   const to=setTimeout(()=>{if(!cloudOK){status('A nuvem não respondeu. Jogando com o progresso deste aparelho.');ready()}},10000);
@@ -80,9 +97,9 @@ async function cloud(){
   }catch{clearTimeout(to);status('Sem acesso à nuvem. O progresso fica só neste aparelho.');ready()}
 }
 let hotData=null;
-function best(){return [readLocal(),remote,hotData].filter(s=>s&&s.v===1).sort((a,b)=>b.rev-a.rev)[0]||null}
+function best(){return [readLocal(),noDisco,remote,hotData].filter(s=>s&&s.v===1).sort((a,b)=>b.rev-a.rev)[0]||null}
 let capaS=null,espera=false;
-function ready(){const b=capaS=best();$('bGo').disabled=false;$('bGo').textContent=b?'Continuar':'Começar';$('sinfo').textContent=b?`Dia ${dia(b.clock)}, nível ${b.lvl}, ${REGIOES[b.zona]?.n||'Abrigo'}`:'Colete, construa seu abrigo e sobreviva aos infectados.';$('bNew').hidden=!b;$('bImp').hidden=!!b;st3()}
+function ready(){const b=capaS=best();$('bGo').disabled=false;$('bGo').textContent=b?'Continuar':'Começar';$('sinfo').textContent=b?`Dia ${dia(b.clock)}, nível ${b.lvl}, ${REGIOES[b.zona]?.n||'Abrigo'}`:'Colete, construa seu abrigo e sobreviva aos infectados.';$('bNew').hidden=!b;$('bImp').hidden=!!b&&!APP;st3()}
 const dia=c=>Math.floor(c/DIA)+1;
 // horda de 5 em 5 dias; depois que a noite do dia começa, a próxima já é a seguinte
 const HORDA=5,proxH=()=>{const d=dia(S.clock),h=Math.ceil(d/HORDA)*HORDA;return h==d&&S.clock%DIA>=NOITE?h+HORDA:h};
@@ -547,8 +564,8 @@ function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.05,(t-last)/
 
 /* ---------- painéis ---------- */
 let sel=null,bau=null,estacao=null;
-function open(p,t,h){if(p!=panel){capt=null;tecAv=''}panel=p;hold={};joy=null;keys={};$('ptitle').textContent=t;$('pbody').innerHTML=h;$('veil').hidden=false;$('pclose').hidden=p=='sync'}
-function fecha(){if(panel=='sync')return;capt=null;panel=null;sel=null;$('veil').hidden=true;hud();save()}
+function open(p,t,h){if(p!=panel){capt=null;tecAv=''}panel=p;hold={};joy=null;keys={};$('ptitle').textContent=t;$('pbody').innerHTML=h;$('veil').hidden=false;$('pclose').hidden=p=='sync'||p=='janela'}
+function fecha(){if(panel=='sync'||panel=='janela')return;capt=null;panel=null;sel=null;$('veil').hidden=true;hud();save()}
 const slot=(s,i,l)=>s?`<button class="slot ${sel&&sel[0]==l&&sel[1]==i?'sel':''}" data-s="${l}:${i}" aria-label="${ITENS[s.id].n}, ${s.n}"><svg viewBox="0 0 24 24">${ITENS[s.id].s}</svg>${ITENS[s.id].dur?`<u><i style="width:${s.d/ITENS[s.id].dur*100}%"></i></u>`:s.n>1?`<b>${s.n}</b>`:''}</button>`:'<div class="slot"></div>';
 const grade=(L,m,l)=>`<div class="grid">${Array.from({length:Math.max(m,L.length)},(_,i)=>slot(L[i],i,l)).join('')}</div>`;
 // tudo o que leva este item: receitas à mão, na fogueira, no forno e construções
@@ -647,8 +664,10 @@ $('pbody').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)re
   else if(a=='lecod')lerCod();
   else if(a=='usacod')assume(trazido);
   else if(a=='desfazcod')assume(guardado());
+  else if(/^copia\d$/.test(a)){const c=copias[a[5]];if(c){trazido=c.s;const s=atual();open('trazer','Voltar para esta cópia?',`<p>A cópia está no <b>${quem(c.s)}</b>.${s?` Ela vai substituir o jogo daqui, que está no <b>${quem(s)}</b>. Dá para desfazer.`:''}</p><div class="stk"><button class="btn" data-a="usacod">Voltar para ela</button><button class="btn alt" data-a="p:prog">Cancelar</button></div>`)}}
+  else if(a=='aqui')continuaAqui();
   else if(a=='zerar')confirma();
-  else if(a=='zerarsim'){const r=Math.max(S?.rev||0,remote?.rev||0,readLocal()?.rev||0);S=novo(r+1);remote=null;hotData=null;comeca(true)}
+  else if(a=='zerarsim'){const r=Math.max(S?.rev||0,remote?.rev||0,readLocal()?.rev||0,noDisco?.rev||0),v=atual();if(v)copia(v);noDisco=null;S=novo(r+1);remote=null;hotData=null;comeca(true)}
   else if(a=='nao'){if(playing)painel('menu');else{panel=null;$('veil').hidden=true}}
   else if(a=='remoto'){S=remote;remote=null;frozen=false;panel=null;$('veil').hidden=true;comeca(false)}
   else if(a=='daqui'){S.rev=Math.max(S.rev,remote.rev)+1;remote=null;frozen=false;panel=null;$('veil').hidden=true;save()}
@@ -658,7 +677,7 @@ $('pbody').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)re
 };
 function confirma(){open('conf','Começar do zero?','<p>Seu progresso atual será apagado neste aparelho e na nuvem. Isso não pode ser desfeito.</p><div class="stk"><button class="btn red" data-a="zerarsim">Apagar e recomeçar</button><button class="btn alt" data-a="nao">Voltar</button></div>')}
 let hortaS=null;
-function comeca(nova){separa(S);
+function comeca(nova){separa(S);assumeDono();if(!nova)copia(S);
   // semente que foi parar no lugar da mochila grande volta para a mochila
   {const m=S.eq.bag;if(m&&!ITENS[m.id]?.bag){S.eq.bag=null;poe(S.bag,Math.max(cap(),S.bag.length+1),m.id,m.n||1)}}
   // hortas de antes das sementes ainda entregam o último pequi
@@ -698,7 +717,7 @@ const larguei=()=>{keys={};hold={};joy=null};addEventListener('blur',larguei);
 document.addEventListener('visibilitychange',()=>{if(!playing)return;if(document.hidden){larguei();save()}else{saveT=0;if(doc)doc.get().then(gotRemote).catch(()=>{})}});
 // ao girar o celular, a medida certa pode chegar um pouco depois
 addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),400));
-function tam(){W=innerWidth;H=innerHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;zoom=clamp(Math.min(W,H)/440,.8,2)}
+function tam(){W=innerWidth;H=alturaTela();dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;zoom=clamp(Math.min(W,H)/440,.8,2)}
 addEventListener('resize',tam);tam();
 
 /* ---------- capa ---------- */
@@ -707,7 +726,8 @@ const entraJogo=()=>{espera=false;S=best()||novo(1);const n=!best();remote=null;
 $('bGo').onclick=()=>{if(espera)return;espera=true;st3()};$('b2d').onclick=entraJogo;$('bCfg').onclick=()=>painel('inicio');
 $('bNew').onclick=confirma;$('bImp').onclick=()=>painel('prog');
 sprites();requestAnimationFrame(quadro);liga3();
-const boot=d=>{if(d?.v===1)hotData=d;cloud()};
+const boot=async d=>{if(d?.v===1)hotData=d;[noDisco,copias]=await Promise.all([doDisco('atual'),doDisco('copias')]);if(!Array.isArray(copias))copias=[];copias=copias.filter(c=>c?.s?.v===1);cloud()};
+addEventListener('pagehide',()=>{if(playing&&!frozen&&souDono())save()});
 window.claude?.hot?.snapshot?.(()=>S?JSON.parse(JSON.stringify(S)):{});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 if(location.protocol=='file:'||location.hostname=='localhost')window.jogoTeste=()=>({troca,naMao,get gesto(){return gesto},somQuadro,S,Z,en,entra,passo,painel,fere,nasce,atacar,coleta,get panel(){return panel},set obra(v){obra=v;obraTxt()},constroi,desenha,save,hud});

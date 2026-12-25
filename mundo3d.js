@@ -218,7 +218,7 @@ function luz(J,x,z,dt){const DIA=480,NO=320,t=J.S.clock%DIA,esc=t>NO?Math.min(1,
 // aparelho lento: diminui a nitidez e depois as sombras
 function ritmo(t){const d=t-ult;ult=t;if(d>400||document.hidden){med=[];return}med.push(d);if(med.length<70)return;const m=med.sort((a,b)=>a-b)[35];med=[];M3D.fps=1000/m;if(m>36&&qual>-1){qual--;aplica()}}
 function aplica(){const p=Math.min(devicePixelRatio||1,[.8,1.1,1.6][Math.max(0,qual)]);r.setPixelRatio(p);if(qual<0&&sol.castShadow)sol.castShadow=false;r.setSize(W,H,false)}
-function tam(){W=innerWidth;H=innerHeight;if(!r)return;const as=W/H;cam.aspect=as;dist=(as<1?7.5:9.2)/(2*Math.tan(cam.fov*PI/360)*Math.min(1,as));if(as<.75)dist*=.93;cam.far=dist+70;cam.updateProjectionMatrix();S.fog.near=dist+7;S.fog.far=dist+34;const q=Math.min(17,7+dist*.32);Object.assign(sol.shadow.camera,{left:-q,right:q,top:q*1.1,bottom:-q,far:52});sol.shadow.camera.updateProjectionMatrix();aplica()}
+function tam(){W=innerWidth;H=alturaTela();if(!r)return;const as=W/H;cam.aspect=as;dist=(as<1?7.5:9.2)/(2*Math.tan(cam.fov*PI/360)*Math.min(1,as));if(as<.75)dist*=.93;cam.far=dist+70;cam.updateProjectionMatrix();S.fog.near=dist+7;S.fog.far=dist+34;const q=Math.min(17,7+dist*.32);Object.assign(sol.shadow.camera,{left:-q,right:q,top:q*1.1,bottom:-q,far:52});sol.shadow.camera.updateProjectionMatrix();aplica()}
 let perdida,raiz;
 /* ---------- começo ---------- */
 async function abre(prog){
