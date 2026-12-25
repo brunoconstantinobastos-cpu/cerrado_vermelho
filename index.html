@@ -3,9 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Cerrado Vermelho</title>
 <script>
-/* No iPhone, o app da tela de início informa uma altura menor que a tela e sobra uma faixa embaixo. Aqui vale a altura real. */
-window.alturaTela=()=>{const h=innerHeight;if(!navigator.standalone)return h;const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),t=innerWidth>h?b:a;return t>h&&t-h<=100?t:h};
-(()=>{const e=document.documentElement,f=()=>{const t=alturaTela();e.classList.toggle('cheia',t>innerHeight);e.style.setProperty('--tela',t+'px')};f();addEventListener('resize',f);addEventListener('pageshow',f)})();
+/* No iPhone, o app da tela de início desenha a página numa área menor que a tela e sobra uma faixa embaixo.
+   innerHeight pode já vir com a altura certa, então a comparação é com a área desenhada (clientHeight). */
+(()=>{const e=document.documentElement;let v=0;
+const app=()=>'standalone' in navigator&&(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches);
+window.alturaTela=()=>{const h=innerHeight;if(!app())return h;const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),t=innerWidth>h?b:a,c=Math.min(h,e.clientHeight||h);return t>c&&t-c<=110?t:h};
+const f=()=>{const t=alturaTela();e.style.setProperty('--tela',t+'px');e.classList.toggle('cheia',app()&&t>e.clientHeight);if(v&&v!=t){v=t;dispatchEvent(new Event('resize'))}v=t};
+window.medidas=()=>`${innerWidth}x${innerHeight}, tela ${screen.width}x${screen.height}, área ${e.clientHeight}, app ${app()?'sim':'não'}, cheia ${e.classList.contains('cheia')?'sim':'não'}, capa ${Math.round(document.getElementById('cv').getBoundingClientRect().bottom)}`;
+f();for(const n of['resize','pageshow','load'])addEventListener(n,f);for(const t of[300,1200,3000])setTimeout(f,t)})();
 </script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#5d2316">

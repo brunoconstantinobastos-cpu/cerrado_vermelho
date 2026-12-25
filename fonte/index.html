@@ -5,9 +5,14 @@
 <meta name="claude:search" content="Jogo de sobrevivência visto de cima, em português, para celular e computador. O jogador coleta madeira e pedra, fabrica ferramentas, constrói um abrigo, planta numa horta, caça javalis, galinhas e perus, cozinha, controla fome e sede e enfrenta infectados num cerrado de terra vermelha e ipês amarelos. Estilo survival craft com zumbis, com progresso salvo, missões com dicas, locais em três níveis de perigo, trajes em 4 peças e armas de fogo, e visual em 3D com personagem, infectados e javalis em modelos humanos e animais, além de opções em 2D. O jogador escolhe o rosto do personagem. Tem efeitos sonoros, sons de ambiente e música de viola. A capa mostra o personagem numa fogueira ao pôr do sol, com infectados na neblina.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Saira+Stencil+One&family=Nunito+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <script>
-/* No iPhone, o app da tela de início informa uma altura menor que a tela e sobra uma faixa embaixo. Aqui vale a altura real. */
-window.alturaTela=()=>{const h=innerHeight;if(!navigator.standalone)return h;const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),t=innerWidth>h?b:a;return t>h&&t-h<=100?t:h};
-(()=>{const e=document.documentElement,f=()=>{const t=alturaTela();e.classList.toggle('cheia',t>innerHeight);e.style.setProperty('--tela',t+'px')};f();addEventListener('resize',f);addEventListener('pageshow',f)})();
+/* No iPhone, o app da tela de início desenha a página numa área menor que a tela e sobra uma faixa embaixo.
+   innerHeight pode já vir com a altura certa, então a comparação é com a área desenhada (clientHeight). */
+(()=>{const e=document.documentElement;let v=0;
+const app=()=>'standalone' in navigator&&(navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches);
+window.alturaTela=()=>{const h=innerHeight;if(!app())return h;const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),t=innerWidth>h?b:a,c=Math.min(h,e.clientHeight||h);return t>c&&t-c<=110?t:h};
+const f=()=>{const t=alturaTela();e.style.setProperty('--tela',t+'px');e.classList.toggle('cheia',app()&&t>e.clientHeight);if(v&&v!=t){v=t;dispatchEvent(new Event('resize'))}v=t};
+window.medidas=()=>`${innerWidth}x${innerHeight}, tela ${screen.width}x${screen.height}, área ${e.clientHeight}, app ${app()?'sim':'não'}, cheia ${e.classList.contains('cheia')?'sim':'não'}, capa ${Math.round(document.getElementById('cv').getBoundingClientRect().bottom)}`;
+f();for(const n of['resize','pageshow','load'])addEventListener(n,f);for(const t of[300,1200,3000])setTimeout(f,t)})();
 </script>
 <style>
 :root{color-scheme:light;/* áreas cobertas pela câmera e pela barra do app */--at:env(safe-area-inset-top,0px);--ad:env(safe-area-inset-right,0px);--ab:env(safe-area-inset-bottom,0px);--ae:env(safe-area-inset-left,0px);--bone:#f6e6c6;--bone2:#e8cf9f;--ink:#34160f;--terra:#9c3b21;--ipe:#ffc21f;--leaf:#4f7a3a}
