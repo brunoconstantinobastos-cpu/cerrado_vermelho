@@ -70,7 +70,7 @@ function confere(o){const nova='Este código veio de uma versão diferente do jo
   exige(o&&o.v===1&&o.base&&Array.isArray(o.bag));const it=i=>{exige(i&&tem(ITENS,i.id));const r={id:i.id,n:Math.max(1,Math.floor(num(i.n,1)))};if(Number.isFinite(i.d))r.d=i.d;return r},lista=l=>(Array.isArray(l)?l:[]).slice(0,60).map(it),mapa=(m,re,f)=>Object.fromEntries(Object.entries(m||{}).filter(([k])=>re.test(k)).map(([k,v])=>[k,f(v)]));
   const s=novo(0),b=o.base;for(const k of['clock','lvl','xp','hp','food','water','x','y','seed','m','hordaDia','rosto','nz'])if(Number.isFinite(o[k]))s[k]=o[k];s.lvl=Math.max(1,Math.floor(s.lvl));s.m=Math.max(0,Math.floor(s.m));for(const k of['mudo','real'])s[k]=!!o[k];for(const k of['dev1','vh'])if(o[k])s[k]=1;else delete s[k];
   s.bag=lista(o.bag);for(const k of['w','w2','bag',...Object.keys(PECAS)])if(o.eq?.[k])s.eq[k]=it(o.eq[k]);exige(tem(REGIOES,o.zona));s.zona=o.zona;s.gone=mapa(o.gone,/^\d+$/,num);s.ct=mapa(o.ct,/^\w+$/,num);
-  s.base={seed:num(b.seed,1),gone:mapa(b.gone,/^\d+$/,num),fl:mapa(b.fl,/^\d+,\d+$/,()=>1),st:mapa(b.st,/^\d+,\d+$/,q=>{exige(q&&tem(OBRAS,q.t));const r={t:q.t,hp:num(q.hp,1),c:num(q.c)};if(ehBau(q.t))r.it=lista(q.it);if(q.t=='horta'){if(q.p)exige(tem(PLANTAS,q.p));r.p=q.p||null}return r})};
+  s.base={seed:num(b.seed,1),gone:mapa(b.gone,/^\d+$/,num),fl:mapa(b.fl,/^\d+,\d+$/,()=>1),st:mapa(b.st,/^\d+,\d+$/,q=>{exige(q&&tem(OBRAS,q.t));const r={t:q.t,hp:num(q.hp,1),c:num(q.c)};if(ehBau(q.t))r.it=lista(q.it);if(q.t=='horta'){if(q.p)exige(tem(PLANTAS,q.p));r.p=q.p||null}return r})};if(b.cai)s.base.cai=mapa(b.cai,/^\d+,\d+$/,t=>{exige(tem(OBRAS,t));return t});
   if(o.grave&&tem(REGIOES,o.grave.z))s.grave={z:o.grave.z,x:num(o.grave.x),y:num(o.grave.y),it:lista(o.grave.it)};
   // eventos e pedidos
   for(const k of['evP','pedD'])if(Number.isFinite(o[k]))s[k]=o[k];if(tem(EVENTOS,o.evU))s.evU=o.evU;if(Array.isArray(o.pedU))s.pedU=o.pedU.filter(Number.isInteger).slice(0,3);if(Array.isArray(o.pac))s.pac=lista(o.pac);
@@ -108,7 +108,7 @@ function ready(){const b=capaS=best();$('bGo').disabled=false;$('bGo').textConte
 const dia=c=>Math.floor(c/DIA)+1;
 // horda de 5 em 5 dias; depois que a noite do dia começa, a próxima já é a seguinte
 const HORDA=5,proxH=()=>{const d=dia(S.clock),h=Math.ceil(d/HORDA)*HORDA;return h==d&&S.clock%DIA>=NOITE?h+HORDA:h};
-const txtH=()=>{const d=dia(S.clock),h=proxH();return S.hordaDia==d&&S.clock%DIA>=NOITE&&Z.id=='abrigo'&&en.some(e=>e.caca)?'Horda atacando o abrigo!':h==d?'Horda hoje à noite!':`Próxima horda: dia ${h}`};
+const txtH=()=>{const d=dia(S.clock),h=proxH();return S.hordaDia==d&&S.clock%DIA>=NOITE&&Z.id=='abrigo'&&naHorda()?ondas.q>1?`Horda: onda ${ondas.i} de ${ondas.q}`:'Horda atacando o abrigo!':h==d?'Horda hoje à noite!':`Próxima horda: dia ${h}`};
 
 /* ---------- mundo ---------- */
 const key=(x,y)=>x+','+y,cel=v=>Math.floor(v/C);
@@ -140,7 +140,7 @@ const vivo=n=>Z.gone[n.i]==null;
 const aqui=()=>S.grave&&S.grave.z==Z.id&&(S.grave.nv||1)==Z.nv?S.grave:null;
 function entra(id,fresh,nv){
   S.zona=id;if(fresh)S.nz=id=='abrigo'?1:nv||1;if(fresh&&id!='abrigo'){S.seed=1+(rnd()*1e9|0);S.gone={}}
-  Z=gera(id);Z.nv=S.nz||1;agenda=[];en=[];shots=[];fx=[];auto=false;bad.clear();obra=null;horda=0;
+  Z=gera(id);Z.nv=S.nz||1;agenda=[];en=[];shots=[];fx=[];auto=false;bad.clear();obra=null;horda=0;ondas=null;
   if(fresh){S.x=Z.sx;S.y=Z.sy}
   destrava();
   const tr={...REGIOES[id].en};if(id!='abrigo'){const x=EXTRA_EN[id][Z.nv];for(const k in x)tr[k]=(tr[k]||0)+x[k]}
@@ -320,7 +320,7 @@ function atacar(){
   toca(!w?'mao':w.id=='lanca'?'lanca':w.id=='facao'?'corte':'pesado');
   if(b){vira(b.x-S.x,b.y-S.y);depois(q,()=>{if(!en.includes(b)||hyp(b.x-S.x,b.y-S.y)-BICHOS[b.k].r>I.rng*1.35)return;fere(b,I.dmg*(.85+rnd()*.3),{lanca:'fura',facao:'fura',machado:'racha_corpo',guerra:'racha_corpo',picareta:'racha_corpo',maca:'pancada'}[feitio(w?.id)]||'soco');if(w&&S.eq.w==w)gasta(w,1)})}
 }
-function fere(e,d,som='fura'){d=Math.round(d);e.hp-=d;e.hit=.15;const B=BICHOS[e.k];if(B.foge){e.fg=1.5;e.can=0}else e.ag=true;const a=hyp(e.x-S.x,e.y-S.y)||1,f=BICHOS[e.k].s>1.5?50:190;e.vx=(e.x-S.x)/a*f;e.vy=(e.y-S.y)/a*f;texto(e.x,e.y-46,d,'#ffe07a');lasca(e.x,e.y-20,e.k=='javali'?'#7a4a30':B.foge?'#e8dcc4':'#6f8f35',B.foge?9:undefined);{const p={x:e.x,y:e.y},jv=e.k=='javali',gr=BICHOS[e.k].s>1.5,at=0;toca(som,{...p,at});if(B.foge)toca(e.k=='peru'?'gluglu':'a_grita',{...p,at:.04,r:e.hp<=0?.85:1});else if(e.hp<=0)toca(jv?'j_morre':gr?'g_morre':'z_morre',{...p,at:.1,r:e.k=='corredor'?1.12:1});else if(rnd()<.6)toca(jv?'j_grita':gr?'g_ruge':'z_dor',{...p,at:.1,r:gr?1.3:1,min:.3,v:.8})}
+function fere(e,d,som='fura'){d=Math.round(d*(e.cs>0?1.5:1));e.hp-=d;e.hit=.15;const B=BICHOS[e.k];if(B.foge){e.fg=1.5;e.can=0}else e.ag=true;const a=hyp(e.x-S.x,e.y-S.y)||1,f=BICHOS[e.k].s>1.5?50:190;e.vx=(e.x-S.x)/a*f;e.vy=(e.y-S.y)/a*f;texto(e.x,e.y-46,d,'#ffe07a');lasca(e.x,e.y-20,e.k=='javali'?'#7a4a30':B.foge?'#e8dcc4':'#6f8f35',B.foge?9:undefined);{const p={x:e.x,y:e.y},jv=e.k=='javali',gr=BICHOS[e.k].s>1.5,at=0;toca(som,{...p,at});if(B.foge)toca(e.k=='peru'?'gluglu':'a_grita',{...p,at:.04,r:e.hp<=0?.85:1});else if(e.hp<=0)toca(jv?'j_morre':gr?'g_morre':'z_morre',{...p,at:.1,r:e.k=='corredor'?1.12:1});else if(rnd()<.6)toca(jv?'j_grita':gr?'g_ruge':'z_dor',{...p,at:.1,r:gr?1.3:1,min:.3,v:.8})}
   if(e.hp<=0){en.splice(en.indexOf(e),1);const dobro=temEv('lua')&&!B.fera?2:1;xp(Math.round(B.xp*PERIGO[e.nv].xp*dobro));texto(e.x,e.y-66,B.n||({gigante:'Gigante',colosso:'Colosso',soldado:'Soldado infectado'}[e.k]||'Infectado')+' derrotado','#ffc21f');conta(B.foge?'k_ave':e.k=='javali'?'k_javali':'k_inf');if(B.solta)for(const k in B.solta){const[a,b]=B.solta[k];ganha(k,(a+(rnd()*(b-a+1)|0))*PERIGO[e.nv].it)}if(e.k=='gigante'||e.k=='colosso')conta('k_'+e.k);for(const k in B.loot)if(rnd()<B.loot[k])ganha(k,(e.k=='colosso'?3:e.k=='gigante'?2:e.k=='javali'?1+(rnd()*2|0):1)*PERIGO[e.nv].it*dobro);achaPeca(QUEDA_TRAJE[e.k]?.[e.nv]);lasca(e.x,e.y-10,'#d9c39a',12)}}
 const NOME={lento:'Um infectado',corredor:'Um infectado corredor',gigante:'O gigante',soldado:'Um soldado infectado',colosso:'O Colosso',javali:'Um javali'};let avT=-99;
 // proteção total somada peça por peça
@@ -333,7 +333,7 @@ function separa(s){const ks=Object.keys(PECAS),abre=L=>L.flatMap(i=>i&&TRAJES[i.
   const t=conjunto(s);if(t&&!s.ct['conj_'+t])s.ct['conj_'+t]=1}
 // acha uma peça do traje, dando preferência às que ainda faltam
 function achaPeca(q){if(!q||rnd()>=q[1])return;const id=pecaDe(q[0]);if(ganha(id,1))aviso('Você achou: '+ITENS[id].n)}
-function apanha(d,e){const a=protecao();d=Math.max(1,Math.round(d*(1-a)));S.hp-=d;hurtT=.3;shake=.2;texto(S.x,S.y-52,'-'+d,'#ff8a70');toca('dor',{min:.15});if(S.hp<=0)return morre(NOME[e.k]+' te derrubou.');
+function apanha(d,e,fura){const a=protecao()*(fura?.75:1);d=Math.max(1,Math.round(d*(1-a)));S.hp-=d;hurtT=.3;shake=.2;texto(S.x,S.y-52,'-'+d,'#ff8a70');toca('dor',{min:.15});if(S.hp<=0)return morre(NOME[e.k]+' te derrubou.');
   if(T-avT>9){avT=T;aviso(S.hp<40?'Vida baixa! Toque na barra de vida para usar bandagem, ou fuja.':NOME[e.k]+' está te atacando! Toque em Atacar.')}
   if(e.k=='javali'){const a=hyp(e.x-S.x,e.y-S.y)||1;e.vx=(e.x-S.x)/a*330;e.vy=(e.y-S.y)/a*330}}
 function morre(causa){
@@ -341,7 +341,7 @@ function morre(causa){
   const tinha=S.grave;entra('abrigo',true);hold={};joy=null;save();toca('morre');
   open('fim','Você caiu',`<p><b>${causa}</b></p><p>Você acordou no abrigo, com a arma e a roupa que estava usando.</p>${tinha?`<p>Sua mochila ficou em: <b>${REGIOES[tinha.z].n}${tinha.nv>1?' nível '+tinha.nv:''}</b>. Volte lá e siga a seta amarela. Se cair de novo com itens na mochila, a anterior se perde.</p>`:''}<div class="stk"><button class="btn" data-a="fechar">Levantar</button></div>`);
 }
-function nasceBorda(k){for(let t=0;t<40;t++){const a=rnd()*4|0,p=C*2+rnd()*(Z.m-C*4),q=a%2?C*1.600:Z.m-C*1.600,x=a<2?p:q,y=a<2?q:p;if(!bate(x,y,BICHOS[k].r,false))return nasce(k,x,y,true)}}
+function nasceBorda(k){for(let t=0;t<40;t++){const a=rnd()*4|0,p=C*2+rnd()*(Z.m-C*4),bo=Math.max(C*1.6,C+BICHOS[k].r+4),q=a%2?bo:Z.m-bo,x=a<2?p:q,y=a<2?q:p;if(!bate(x,y,BICHOS[k].r,false))return nasce(k,x,y,true)}}
 function solta(n){for(let i=0;i<n;i++)nasceBorda(rnd()<.28&&dia(S.clock)>1?'corredor':S.lvl>7&&rnd()<.3?'soldado':'lento')}
 
 /* ---------- construção ---------- */
@@ -375,7 +375,7 @@ function constroi(cx,cy){
   if(cx<1||cy<1||cx>=Z.sz-1||cy>=Z.sz-1||Z.agua.has(k)||(O.floor?B.fl[k]:B.st[k]))return aviso('Esse espaço está ocupado');
   if(Z.nodes.some(n=>vivo(n)&&COISAS[n.k].r&&hyp(n.x-cx*C-24,n.y-cy*C-24)<COISAS[n.k].r+20))return aviso('Tem algo no caminho');
   if(!O.floor&&!O.soft&&!ehPorta(obra)&&Math.abs(cx*C+24-S.x)<39&&Math.abs(cy*C+24-S.y)<39)return aviso('Você está em cima desse espaço');
-  const cu=custoO(obra),mud=!!cu[obra];if(!pode(cu))return aviso('Falta material');
+  const cu=custoO(obra),mud=!!cu[obra];if(!pode(cu))return aviso('Falta material');if(!O.floor&&B.cai)delete B.cai[k];
   for(const c in cu)tira(c,cu[c]);
   if(O.floor)B.fl[k]=1;else B.st[k]={t:obra,hp:O.hp,c:Math.round(S.clock),...(ehBau(obra)?{it:[]}:{})};
   for(const n of Z.nodes)if(vivo(n)&&!COISAS[n.k].r&&cel(n.x)==cx&&cel(n.y)==cy)Z.gone[n.i]=S.clock+1e9;
@@ -401,8 +401,9 @@ function passo(dt){
   if(hold.atk)atacar();if(hold.use)usar();
   const N=noite(),lua=temEv('lua');evPasso(dt);
   if(Z.id=='abrigo'){
-    if(N&&!antes){const d=dia(S.clock);if(d%HORDA==0&&S.hordaDia!=d){S.hordaDia=d;solta(Math.min(18,6+d));aviso('Noite de horda! Proteja o abrigo.');toca('horda');shake=.5}else aviso('Anoiteceu. Fique perto do fogo.')}
-    if(N&&!horda&&en.filter(e=>e.caca).length<Math.min(6,1+dia(S.clock))+(lua?3:0)&&rnd()<dt*(lua?.1:.06))solta(1);
+    if(N&&!antes){const d=dia(S.clock);if(d%HORDA==0&&S.hordaDia!=d){S.hordaDia=d;comecaHorda(d)}else aviso('Anoiteceu. Fique perto do fogo.')}
+    if(ondas)passaHorda(dt,N);
+    if(N&&!horda&&!ondas&&en.filter(e=>e.caca).length<Math.min(6,1+dia(S.clock))+(lua?3:0)&&rnd()<dt*(lua?.1:.06))solta(1);
     if(!N&&antes)aviso(proxH()==dia(S.clock)?'Amanheceu. A horda ataca hoje à noite!':'Amanheceu');
     if(!N&&!horda)for(let i=en.length-1;i>=0;i--)if(en[i].caca&&rnd()<dt*.15){lasca(en[i].x,en[i].y-10,'#d9c39a',10);en.splice(i,1)}
     if(horda&&!en.some(e=>e.caca)){horda=0;conta('vitoria');save();open('fim','O rádio respondeu!',`<p>“Aqui é o posto do Planalto. Recebemos seu sinal. Há outros sobreviventes, mas os locais mais perigosos precisam ser limpos. Contamos com você.”</p><p>Você venceu a horda no dia ${dia(S.clock)}. Novas missões foram liberadas.</p><div class="stk"><button class="btn" data-a="fechar">Continuar</button></div>`)}
@@ -424,11 +425,63 @@ function guia(dt){
   if(en.some(e=>e.ag&&hyp(e.x-S.x,e.y-S.y)<130)){auto=false;bAutoUI();aviso('Cuidado! Coleta interrompida.');return[0,0]}
   const n=autoT.n,dx=n.x-S.x,dy=n.y-S.y,d=hyp(dx,dy);if(d-COISAS[n.k].r<32){if(cd<=0)coleta(n);return[0,0]}return[dx/d,dy/d];
 }
+// construção derrubada pelos infectados: fica anotada para o conserto poder reerguer
+const caiu=(k,t)=>{delete S.base.st[k];(S.base.cai=S.base.cai||{})[k]=t};
+// infectado batendo numa construção
+function baque(e,h,f=1){const B=BICHOS[e.k];h.hp-=B.dmg*(1+(e.dm-1)*.5)*f;toca('parede',{x:e.x,y:e.y,min:.12});for(const k in S.base.st)if(S.base.st[k]===h){const[x,y]=k.split(',');lasca(x*C+24,y*C+20,'#dda566',4);if(h.hp<=0){caiu(k,h.t);aviso(OBRAS[h.t].n+(/^(mur|janelam|forn|bau|cole|radi)/.test(h.t)?' destruído!':h.t=='espinhos'?' destruídas!':' destruída!'));if(ehBau(h.t)&&h.it.length)S.grave={z:'abrigo',x:x*C+24,y:y*C+24,it:[...h.it,...(S.grave?.z=='abrigo'?S.grave.it:[])]}}}}
+/* ---------- chefes: todo golpe avisa antes, com a área marcada no chão ---------- */
+let avCh=0;
+function chefe(e,dt,dx,dy,d){const M=CHEFES[e.k],B=BICHOS[e.k],col=e.k=='colosso',P={x:e.x,y:e.y};
+  if(col&&!e.fu&&e.hp<e.max*.5){e.fu=1;e.at=null;e.cs=0;e.ps=1.2;aviso('O Colosso entrou em fúria!');toca('g_ruge',{...P,r:.8});shake=.6;
+    for(let i=0;i<3;i++)for(let t=0;t<16;t++){const a=rnd()*6.283,x=e.x+Math.cos(a)*170,y=e.y+Math.sin(a)*170;if(!bate(x,y,16,false)&&hyp(x-S.x,y-S.y)>130){nasce('corredor',x,y,e.caca);en[en.length-1].ag=true;break}}}
+  if(e.cs>0){e.cs-=dt;return true}
+  const a=e.at;
+  if(a){const G=M[a.k];a.t+=dt;if(a.k!='ped'&&a.t<a.d*.6){e.dx=a.dx;e.dy=a.dy}if(a.t<a.d)return true;
+    if(a.k=='inv'){if(!a.foi){a.foi=1;toca('g_ruge',{...P,r:1.15})}
+      const q=G.v*(e.fu?1.15:1)*dt,ox=e.x,oy=e.y,h=move(e,a.dx*q,a.dy*q,B.r,false);e.w+=dt*30;a.and=(a.and||0)+q;
+      let fim=a.and>=a.alc;if(h&&h!==true){baque(e,h,.7);fim=true}else if(hyp(e.x-ox,e.y-oy)<q*.4)fim=true;
+      if(fim&&a.and<a.alc){shake=.35;toca('pesado',P);lasca(e.x+a.dx*B.r,e.y+a.dy*B.r-10,'#d9c39a',14)}
+      if(fim){e.at=null;e.cs=M.cansa*(e.fu?.8:1);e.ps=.7;texto(e.x,e.y-90,'Cansado!','#8fd04a')}
+      if(!a.pg&&hyp(S.x-e.x,S.y-e.y)<B.r+20){a.pg=1;apanha(B.dmg*e.dm*G.f,e,1)}
+      return true}
+    e.at=null;e.ps=M.esp*(e.fu?.7:1)*(.8+rnd()*.4);if(a.k=='pan')e.cs=.6;shake=.4;toca('p_gigante',{x:a.x,y:a.y});toca('pesado',{x:a.x,y:a.y,r:.7});for(let i=0;i<10;i++){const g=i*.628;lasca(a.x+Math.cos(g)*a.r*.8,a.y+Math.sin(g)*a.r*.8,'#d9a066',2)}
+    if(Z.id=='abrigo')for(const k in{...S.base.st}){const[x,y]=k.split(',').map(Number),s=S.base.st[k];if(s&&hyp(x*C+24-a.x,y*C+24-a.y)<a.r)baque(e,s,.1)}
+    if(hyp(S.x-a.x,S.y-a.y)<a.r)apanha(B.dmg*e.dm*G.f,e,1);
+    return true}
+  if((e.ps=(e.ps??1.1)-dt)>0)return false;
+  const k=d<M.pan.raio*.72&&!(e.ug=='pan'&&d>B.r+20&&rnd()<.45)?'pan':M.ped&&d>170&&d<520&&rnd()<.5?'ped':d<M.inv.alc*.9?'inv':M.ped&&d<520?'ped':'';if(!k)return false;
+  e.ug=k;const G=M[k],tm=G.av*(e.fu?.87:1)*(e.nv==1&&Z.id!='abrigo'?1.25:1),u=d||1;e.dx=dx/u;e.dy=dy/u;e.vx=e.vy=0;
+  e.at={k,t:0,d:tm,dx:e.dx,dy:e.dy,x:k=='ped'?S.x:e.x,y:k=='ped'?S.y:e.y,ox:e.x,oy:e.y,r:G.raio,alc:G.alc};e.gp=(e.gp||0)+1;e.gd=k=='inv'?.6:tm*1.25;
+  toca('g_ruge',{...P,r:k=='ped'?1.3:k=='pan'?.9:1.05,min:.3});if(!avCh){avCh=1;aviso('Saia da área marcada!')}return true}
+// área marcada no chão e a pedra no ar. Q leva o ponto do mundo para a tela
+function marcaChefe(g,Q){for(const e of en){const a=e.at;if(!a||a.foi)continue;const f=clamp(a.t/a.d,0,1),forma=L=>{g.beginPath();L.forEach(([x,y],i)=>{const p=Q(x,y,0);i?g.lineTo(...p):g.moveTo(...p)});g.closePath()};
+    let L,I;if(a.k=='inv'){const w=BICHOS[e.k].r+16,F=q=>[[e.x-a.dy*w,e.y+a.dx*w],[e.x+a.dy*w,e.y-a.dx*w],[e.x+a.dy*w+a.dx*q,e.y-a.dx*w+a.dy*q],[e.x-a.dy*w+a.dx*q,e.y+a.dx*w+a.dy*q]];L=F(a.alc);I=F(a.alc*f)}
+    else{const F=q=>Array.from({length:32},(_,i)=>[a.x+Math.cos(i*.19635)*q,a.y+Math.sin(i*.19635)*q]);L=F(a.r);I=F(a.r*f)}
+    g.save();forma(L);g.fillStyle='rgba(255,70,30,.22)';g.fill();g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#34160f99';g.stroke();g.lineWidth=2.5;g.strokeStyle='#ffd34a';g.stroke();forma(I);g.fillStyle='rgba(255,80,30,.34)';g.fill();
+    if(a.k=='ped'){const u=clamp((f-.35)/.65,0,1),x=a.ox+(a.x-a.ox)*u,y=a.oy+(a.y-a.oy)*u,[px,py]=Q(x,y,3+Math.sin(u*Math.PI)*3.2-3*u);g.translate(px,py);g.rotate(T*7);ph(g,'M-19 3L-13-14 3-19 18-9 17 9 3 18-13 15z','#4d443f');ph(g,'M-13-14L3-19 18-9 5-3-8-2z','#9a8f86');ph(g,'M-13-14L-8-2-6 13-13 15-19 3z','#75695f')}
+    g.restore()}}
+function barraVida(g,e,x,y){const c=CHEFES[e.k],w=c?92:40,h=c?10:7;rr(g,x-w/2,y-6,w,h,3,'#34160f');rr(g,x-w/2+1,y-5,(w-2)*Math.max(0,e.hp/e.max),h-2,2,e.cs>0?'#8fd04a':e.fu?'#ff2a5a':'#ff5a3a');if(c){g.font='800 13px "Nunito Sans",sans-serif';g.textAlign='center';g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#34160f';const n=e.k=='colosso'?e.fu?'Colosso em fúria':'Colosso':'Gigante';g.strokeText(n,x,y-11);g.fillStyle='#fff';g.fillText(n,x,y-11);g.textAlign='start'}}
+/* ---------- conserto do abrigo: gasta só a parte do material que falta ---------- */
+const livreO=k=>{const[x,y]=k.split(',').map(Number),a=x*C+24,b=y*C+24;return!S.base.st[k]&&!Z.nodes.some(n=>vivo(n)&&!COISAS[n.k].deco&&Math.abs(n.x-a)<30&&Math.abs(n.y-b)<30)};
+const gastas=()=>[...Object.values(S.base.st).filter(s=>s.hp<OBRAS[s.t].hp-.5),...Object.entries(S.base.cai||{}).filter(([k])=>livreO(k)).map(([k,t])=>({t,hp:0,k}))].sort((a,b)=>a.hp/OBRAS[a.t].hp-b.hp/OBRAS[b.t].hp);
+function conta1(L,lim){const ac={},ok=[];for(const s of L){const O=OBRAS[s.t],f=1-s.hp/O.hp,n={...ac};for(const k in O.c)n[k]=(n[k]||0)+O.c[k]*f;if(lim&&!Object.keys(O.c).every(k=>Math.ceil(n[k]-1e-6)<=tem(k)))continue;Object.assign(ac,n);ok.push(s)}for(const k in ac)ac[k]=Math.max(1,Math.ceil(ac[k]-1e-6));return{c:ac,ok}}
+function telaConserto(){const L=gastas(),t=conta1(L),p=conta1(L,1),n=p.ok.length;open('conserto','Consertar abrigo',L.length?`<p style="font-weight:500">${(c=>[L.length-c&&`${L.length-c} ${L.length-c==1?'danificada':'danificadas'}`,c&&`${c} ${c==1?'derrubada':'derrubadas'}`].filter(Boolean).join(' e '))(L.filter(s=>s.k).length)}. O conserto usa o material da sua mochila, só o que falta em cada construção, e reergue o que os infectados derrubaram.${L.some(s=>s.k)?' Se não quiser mais as derrubadas, toque em Esquecer.':''}</p><h3>Para consertar tudo</h3>${custoI(t.c)}<p style="font-weight:500;margin-top:12px">${naHorda()||horda?'Espere a horda acabar para consertar.':n==L.length?'Você tem todo o material.':n?`Com o que está na mochila, dá para consertar ${n}, começando pelas mais danificadas.`:'Pegue os materiais nos baús e volte aqui.'}</p><div class="stk"><button class="btn" data-a="conserta" ${n&&!naHorda()&&!horda?'':'disabled'}>${n&&n<L.length?`Consertar ${n}`:'Consertar tudo'}</button>${L.some(s=>s.k)?'<button class="btn alt" data-a="esquece">Esquecer derrubadas</button>':''}<button class="btn alt" data-a="p:build">Voltar</button></div>`:'<p>Tudo inteiro. Nenhuma construção precisa de conserto.</p><div class="stk"><button class="btn alt" data-a="p:build">Voltar</button></div>')}
+function conserta(){if(Z.id!='abrigo'||naHorda()||horda)return;const p=conta1(gastas(),1);if(!p.ok.length)return;for(const k in p.c)tira(k,p.c[k]);let pre=0;for(const s of p.ok){if(s.k){const[x,y]=s.k.split(',').map(Number);if(!OBRAS[s.t].soft&&Math.abs(x*C+24-S.x)<39&&Math.abs(y*C+24-S.y)<39){pre=1}const O={t:s.t,hp:OBRAS[s.t].hp,c:Math.round(S.clock)};if(ehBau(s.t))O.it=[];if(s.t=='horta')O.p=null;S.base.st[s.k]=O;delete S.base.cai[s.k]}else s.hp=OBRAS[s.t].hp}if(pre)destrava();conta('conserto');toca('cria');aviso(p.ok.length==1?'1 construção consertada':`${p.ok.length} construções consertadas`);save();painel('conserto')}
+/* ---------- horda em ondas ---------- */
+let ondas=null;
+const naHorda=()=>!!ondas&&(ondas.L.length>0||en.some(e=>e.hd));
+function comecaHorda(d){const H=tamHorda(d),q=Math.ceil(H.n/14),L=Array.from({length:q},(_,i)=>({n:Math.floor(H.n/q)+(i<H.n%q?1:0),k:[]}));
+  for(let i=0;i<H.g;i++)L[q-1-i%q].k.push('gigante');if(H.c)L[q-1].k.push('colosso');ondas={L,q,i:0,t:0};proxOnda();if(q>1)aviso(`Noite de horda! São ${q} ondas. Proteja o abrigo.`);else aviso('Noite de horda! Proteja o abrigo.');toca('horda');shake=.5}
+function proxOnda(){const o=ondas.L.shift(),a=en.length;ondas.i++;ondas.t=45;solta(o.n);o.k.forEach(nasceBorda);for(const e of en.slice(a))e.hd=1;return o}
+function passaHorda(dt,N){if(!N){ondas=null;return}ondas.t-=dt;const r=en.filter(e=>e.hd).length;
+  if(ondas.L.length){if(r<=4||ondas.t<0&&r<=10){const o=proxOnda();toca('horda');shake=.4;aviso(o.k.includes('colosso')?'O Colosso está vindo!':o.k.length?`Onda ${ondas.i} de ${ondas.q}: há gigantes no meio!`:`Onda ${ondas.i} de ${ondas.q}!`)}}
+  else if(!r){ondas=null;conta('horda');xp(Math.round(xpMax()*.15));aviso('Você venceu a horda! Conserte o abrigo.');toca('missao');save()}}
 function bicho(e,dt,N){
   const B=BICHOS[e.k],dx=S.x-e.x,dy=S.y-e.y;if(!Number.isFinite(dx+dy)){en.splice(en.indexOf(e),1);return}
   const d=hyp(dx,dy)||1;e.cd-=dt;e.hit-=dt;
   if(!e.ag&&B.see&&d<B.see*(N?1.25:1)*(temEv('chuva')?.6:1))e.ag=true;if(e.ag&&!e.caca&&d>520)e.ag=false;
   if(Math.abs(e.vx)+Math.abs(e.vy)>8){move(e,e.vx*dt,e.vy*dt,B.r,false);e.vx*=1-7*dt;e.vy*=1-7*dt}
+  if(CHEFES[e.k]&&e.ag&&chefe(e,dt,dx,dy,d))return;
   let v=0;
   // aves: ciscam, disparam quando você chega perto e cansam em seguida
   if(B.foge){e.can=(e.can||0)-dt;e.fg=(e.fg||0)-dt;if(d<B.foge&&e.fg<=0&&e.can<=0){e.fg=1.1;toca(e.k=='peru'?'gluglu':'a_grita',{x:e.x,y:e.y,v:.7,min:.4})}
@@ -436,13 +489,13 @@ function bicho(e,dt,N){
     else{e.t-=dt;if(e.t<0){e.t=1+rnd()*3;const a=rnd()*6.283;e.go=rnd()<.55;e.dx=Math.cos(a);e.dy=Math.sin(a)}if(e.go){v=26;move(e,e.dx*v*dt,e.dy*v*dt,B.r,false)}}
   }else if(e.ag){e.dx=dx/d;e.dy=dy/d;
     if(d<B.r+24){if(e.cd<=0){e.cd=B.cd;apanha(B.dmg*e.dm,e);return}}
-    else{v=B.v;let a=0;if(e.dv>0){e.dv-=dt;a=e.sd}const c=Math.cos(a),s=Math.sin(a),ox=e.x,oy=e.y,h=move(e,(e.dx*c-e.dy*s)*v*dt,(e.dx*s+e.dy*c)*v*dt,B.r,false);
-      if(h&&h!==true){if(e.cd<=0){e.cd=B.cd;h.hp-=B.dmg*(1+(e.dm-1)*.5);toca('parede',{x:e.x,y:e.y,min:.12});for(const k in S.base.st)if(S.base.st[k]===h){const[x,y]=k.split(',');lasca(x*C+24,y*C+20,'#dda566',4);if(h.hp<=0){delete S.base.st[k];aviso(OBRAS[h.t].n+(/^(mur|janelam|forn|bau|cole|radi)/.test(h.t)?' destruído!':h.t=='espinhos'?' destruídas!':' destruída!'));if(ehBau(h.t)&&h.it.length)S.grave={z:'abrigo',x:x*C+24,y:y*C+24,it:[...h.it,...(S.grave?.z=='abrigo'?S.grave.it:[])]}}}}}
+    else{v=B.v*(e.fu?1.3:1);let a=0;if(e.dv>0){e.dv-=dt;a=e.sd}const c=Math.cos(a),s=Math.sin(a),ox=e.x,oy=e.y,h=move(e,(e.dx*c-e.dy*s)*v*dt,(e.dx*s+e.dy*c)*v*dt,B.r,false);
+      if(h&&h!==true){if(e.cd<=0){e.cd=B.cd;baque(e,h)}}
       else if(e.dv<=0&&hyp(e.x-ox,e.y-oy)<v*dt*.35){e.dv=.9;e.sd=rnd()<.5?1.4:-1.4}}
   }else{e.t-=dt;if(e.t<0){e.t=1+rnd()*3;const a=rnd()*6.283;e.go=rnd()<.6;e.dx=Math.cos(a);e.dy=Math.sin(a)}if(e.go){v=B.v*.35;move(e,e.dx*v*dt,e.dy*v*dt,B.r,false)}}
   if(v)e.w+=dt*v*.075;
   for(const o of en)if(o!==e){const ax=e.x-o.x,ay=e.y-o.y,q=hyp(ax,ay),m=B.r+BICHOS[o.k].r-4;if(q<m&&q>.1){const nx=e.x+ax/q*1.2,ny=e.y+ay/q*1.2;if(!bate(nx,ny,B.r,false)){e.x=nx;e.y=ny}}}
-  if(Z.id=='abrigo'&&B.see){const k=key(cel(e.x),cel(e.y)),s=S.base.st[k];if(s?.t=='espinhos'&&!(e.sp>T)){e.sp=T+.6;s.hp-=4;if(s.hp<=0)delete S.base.st[k];fere(e,9)}}
+  if(Z.id=='abrigo'&&B.see){const k=key(cel(e.x),cel(e.y)),s=S.base.st[k];if(s?.t=='espinhos'&&!(e.sp>T)){e.sp=T+.6;s.hp-=4;if(s.hp<=0)caiu(k,s.t);fere(e,9)}}
 }
 
 /* ---------- desenho ---------- */
@@ -540,8 +593,8 @@ function desenha3(dt){
   const g=X,P=M3D.proj,al=obra?null:alvoUso(),pa=al&&(al.n||(al.g?S.grave:null)),tm=1/Math.max(.62,Math.min(W,H)>700?.7:.9);desenha.a=al;
   M3D.quadro({merc:S.ev?.k=='merc'?alvoEv():null,lua:temEv('lua'),chuva:temEv('chuva'),mao:naMao(),S,Z,en,shots,T,cam,face,anda:walk!=desenha3.w,swing,acao:gesto,hurtT,shake,obra,vivo:n=>vivo(n)||n.cai>T,BICHOS,grave:aqui()?S.grave:null,alvo:pa?{x:pa.x,y:pa.y,r:COISAS[pa.k]?.r||12}:null},dt);desenha3.w=walk;
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  chuva(g);placas(g,(x,y,alto)=>P(x,y,alto?1.85:1.45));{const a=alvoEv();if(a){const[x,y]=P(a.x,a.y,S.ev.k=='merc'?2.15:1.7);marcaEv(g,x,y,a.n)}}
-  for(const e of en){if(!(e.hp<e.max||e.ag))continue;const B=BICHOS[e.k],[x,y]=P(e.x,e.y,B.alt||1.95*(B.s||1)+.1);if(x<-40||y<-40||x>W+40||y>H+40)continue;rr(g,x-20,y-6,40,7,3,'#34160f');rr(g,x-19,y-5,38*Math.max(0,e.hp/e.max),5,2,'#ff5a3a');if(e.ag){rr(g,x-9,y-30,18,20,6,'#d8301a');g.fillStyle='#fff';g.fillRect(x-1.5,y-26,3,8);g.fillRect(x-1.5,y-16,3,3)}}
+  marcaChefe(g,P);chuva(g);placas(g,(x,y,alto)=>P(x,y,alto?1.85:1.45));{const a=alvoEv();if(a){const[x,y]=P(a.x,a.y,S.ev.k=='merc'?2.15:1.7);marcaEv(g,x,y,a.n)}}
+  for(const e of en){if(!(e.hp<e.max||e.ag))continue;const B=BICHOS[e.k],[x,y]=P(e.x,e.y,B.alt||1.95*(B.s||1)+.1);if(x<-40||y<-40||x>W+40||y>H+40)continue;barraVida(g,e,x,y);if(e.ag&&!CHEFES[e.k]){rr(g,x-9,y-30,18,20,6,'#d8301a');g.fillStyle='#fff';g.fillRect(x-1.5,y-26,3,8);g.fillRect(x-1.5,y-16,3,3)}}
   if(aqui()){const[x,y]=P(S.grave.x,S.grave.y,1.1),b=Math.sin(T*4)*4;ph(g,`M${x-9} ${y+b}h18l-9 14z`,'#ffc21f')}
   if(guiaM&&!obra){const[x,y]=P(guiaM.x,guiaM.y,COISAS[guiaM.k]?.tool?1.9:1),a=y+Math.sin(T*5)*4;ph(g,`M${x-12} ${a-2}h24l-12 18z`,'#34160f');ph(g,`M${x-8} ${a}h16l-8 12z`,'#8fd04a')}
   g.textAlign='center';g.font='17px "Lilita One",sans-serif';g.lineWidth=4;g.lineJoin='round';for(const f of fx){const[x,y]=P(f.x,f.y,f.t!=null?.9:.5);g.globalAlpha=clamp(f.l*2,0,1);if(f.t!=null){g.strokeStyle='#34160f';g.strokeText(f.t,x,y);g.fillStyle=f.c;g.fillText(f.t,x,y)}else{g.fillStyle=f.c;g.fillRect(x-2,y-2,4,4)}}g.globalAlpha=1;
@@ -578,8 +631,8 @@ function desenha(dt=.016){
   {const a=S.ev?.k=='merc'&&alvoEv();if(a)L.push([a.y,()=>pessoa(a.x,a.y,{w:0,dx:S.x-a.x,dy:1,pele:'#a8714a',pele2:'#8a5636',camisa:'#6d4a7a',calca:'#4a3b34',pc:{cab:ITENS.roupa_cab},bag:{id:'mochilag'}})])}
   L.push([S.y,()=>pessoa(S.x,S.y,{w:walk,dx:face.x,dy:face.y,pele:'#c98a5c',pele2:'#a86c42',camisa:'#2f6f7d',calca:'#46362f',arma:naMao(),pc:Object.fromEntries(Object.keys(PECAS).filter(k=>S.eq[k]).map(k=>[k,ITENS[S.eq[k].id]])),bag:S.eq.bag,sw:swing,hit:hurtT})]);
   L.sort((a,b)=>a[0]-b[0]);for(const l of L)l[1]();placas(g,(x,y,alto)=>[x,y-(alto?56:44)]);{const a=alvoEv();if(a)marcaEv(g,a.x,a.y-(S.ev.k=='merc'?84:72),a.n)}
-  for(const e of en)if(vis(e.x,e.y,70)){const B=BICHOS[e.k],t=B.alt2||64*(B.s||1)+4;if(e.hp<e.max||e.ag){rr(g,e.x-19,e.y-t,38,6,3,'#34160f');rr(g,e.x-18,e.y-t+1,36*Math.max(0,e.hp/e.max),4,2,'#ff5a3a')}
-    if(e.ag){rr(g,e.x-9,e.y-t-23,18,20,6,'#d8301a');g.fillStyle='#fff';g.fillRect(e.x-1.500,e.y-t-19,3,8);g.fillRect(e.x-1.500,e.y-t-9,3,3)}}
+  for(const e of en)if(vis(e.x,e.y,70)){const B=BICHOS[e.k],t=B.alt2||64*(B.s||1)+4;if(e.hp<e.max||e.ag){barraVida(g,e,e.x,e.y-t+5)}
+    if(e.ag&&!CHEFES[e.k]){rr(g,e.x-9,e.y-t-23,18,20,6,'#d8301a');g.fillStyle='#fff';g.fillRect(e.x-1.500,e.y-t-19,3,8);g.fillRect(e.x-1.500,e.y-t-9,3,3)}}
   for(const s of shots){const a=Math.atan2(s.vy,s.vx);g.save();g.translate(s.x,s.y);g.rotate(a);if(s.b){ln(g,'M-20 0H4','#ffd97a',2.200);g.restore();continue}ln(g,'M-16 0H10','#e8cf9f',2.500);ph(g,'M16 0l-8-4v8z','#c5ccd0');g.restore()}
   if(!obra){const a=alvoUso();if(a){const p=a.n||(a.g?S.grave:null);if(p){g.strokeStyle='#fff';g.lineWidth=2.500;g.setLineDash([7,6]);g.lineDashOffset=-T*14;g.beginPath();g.ellipse(p.x,p.y,(COISAS[p.k]?.r||12)+10,(COISAS[p.k]?.r||12)*.55+7,0,0,7);g.stroke();g.setLineDash([])}}desenha.a=a}
   if(obra){const cx=cel(S.x),cy=cel(S.y);g.strokeStyle='#fff6';g.lineWidth=1;for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++)if(hyp(x*C+24-S.x,y*C+24-S.y)<=C*6)g.strokeRect(x*C,y*C,C,C)}
@@ -590,6 +643,7 @@ function desenha(dt=.016){
     const luz=(x,y,r,f)=>{const a=(x-ox)*zoom/q,b=(y-oy)*zoom/q,c=r*zoom/q;if(a<-c||b<-c||a>w+c||b>h+c)return;const G=PG.createRadialGradient(a,b,0,a,b,c);G.addColorStop(0,`rgba(0,0,0,${f})`);G.addColorStop(1,'rgba(0,0,0,0)');PG.fillStyle=G;PG.fillRect(a-c,b-c,c*2,c*2)};
     luz(S.x,S.y-20,170,.75);if(Z.id=='abrigo')for(const k in S.base.st){const l=OBRAS[S.base.st[k].t].light;if(l){const[x,y]=k.split(',');luz(x*C+24,y*C+20,l+Math.sin(T*8)*6,.95)}}
     g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.drawImage(pool,0,0,w*q,h*q);g.setTransform(zoom*dpr,0,0,zoom*dpr,-ox*zoom*dpr,-oy*zoom*dpr)}
+  marcaChefe(g,(x,y,h)=>[x,y-h*42]);
   g.textAlign='center';for(const f of fx){g.globalAlpha=clamp(f.l*2,0,1);if(f.t!=null){g.font='16px "Lilita One",sans-serif';g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#34160f';g.strokeText(f.t,f.x,f.y);g.fillStyle=f.c;g.fillText(f.t,f.x,f.y)}else{g.fillStyle=f.c;g.fillRect(f.x-2.500,f.y-2.500,5,5)}}g.globalAlpha=1;
   g.setTransform(dpr,0,0,dpr,0,0);
   if(RL)REAL.vinheta(g,W,H);chuva(g);
@@ -604,7 +658,7 @@ let uiT=0;
 function hud(){
   const b=(id,v,t)=>{const e=$(id);e.querySelector('i').style.width=`calc(${clamp(v,0,100)}% - ${clamp(v,0,100)*.06}px)`;e.querySelector('b').textContent=t};
   b('bhp',S.hp,Math.ceil(S.hp));b('bfo',S.food,Math.ceil(S.food));b('bwa',S.water,Math.ceil(S.water));b('bxp',S.xp/xpMax()*100,`${S.xp}/${xpMax()}`);$('bxp').querySelector('em').textContent='Nível '+S.lvl;if(panel=='bag'){b('mhp',S.hp,Math.ceil(S.hp));b('mfo',S.food,Math.ceil(S.food));b('mwa',S.water,Math.ceil(S.water))}
-  const t=S.clock%DIA,r=Math.ceil(t<NOITE?NOITE-t:DIA-t);$('onde').textContent=`${REGIOES[Z.id].n}${Z.nv>1?' nível '+Z.nv:''}, dia ${dia(S.clock)}. ${t<NOITE?'Anoitece':'Amanhece'} em ${r/60|0}:${String(r%60).padStart(2,'0')}`;const h=txtH();$('horda').textContent=h;$('horda').className=/^P/.test(h)?'':'ja';
+  const t=S.clock%DIA,r=Math.ceil(t<NOITE?NOITE-t:DIA-t);$('onde').textContent=`${REGIOES[Z.id].n}${Z.nv>1?' nível '+Z.nv:''}, dia ${dia(S.clock)}. ${t<NOITE?'Anoitece':'Amanhece'} em ${r/60|0}:${String(r%60).padStart(2,'0')}`;const h=txtH();$('horda').textContent=h;$('horda').className=/^Pr/.test(h)?'':'ja';
   const m=MISSOES[S.m],pq=!m&&S.ct.vitoria&&(S.ped||[]).find(p=>!pedOk(p))||null;$('quest').hidden=!m&&!pq||!!obra;guiaM=alvoMissao();$('quest').lastChild.textContent=pq?'Toque para ver os pedidos':'Toque para ver a dica';if(pq)$('quest').firstChild.textContent=`Pedido: ${pedT(pq)} (${pedQ(pq)}/${pq.n})`;
   $('evento').hidden=!S.ev;if(S.ev){const t=evTxt();if($('evento').textContent!=t)$('evento').textContent=t;$('evento').style.setProperty('--ev',EVENTOS[S.ev.k].cor)}
   {const n=S.ct.vitoria?(S.ped||[]).filter(pedOk).length+(S.pac?.length?1:0):0;$('tPed').hidden=!S.ct.vitoria;$('tPed').textContent=n?`Pedidos (${n})`:'Pedidos'}
@@ -674,7 +728,7 @@ document.addEventListener('click',e=>{if(comeu){comeu=false;e.preventDefault();e
 const volumes=()=>window.SOM?`<h3>Som</h3><div class="vo">${[['ef','Efeitos'],['am','Ambiente'],['mu','Música']].map(([k,n])=>`<label for="v_${k}">${n}</label><input type="range" id="v_${k}" min="0" max="100" value="${Math.round(SOM.vol[k]*100)}">`).join('')}</div>`:'';
 $('pbody').addEventListener('input',e=>{const m=/^v_(ef|am|mu)$/.exec(e.target.id);if(m)SOM.ajusta(m[1],e.target.value/100)});
 $('pbody').addEventListener('change',e=>{if(e.target.id=='v_ef')toca('machado')});
-const ajustes=()=>`${volumes()}<h3>Progresso</h3><p style="font-weight:500">Leve seu jogo ${APP?'para o Claude ou para outro aparelho':'para o app do celular'} com um código.</p><div class="stk"><button class="btn alt" data-a="p:prog">Levar progresso</button></div>${APP?`<p style="font-weight:500;font-size:14px">Medidas da tela: ${medidas()}</p>`:''}<h3>Visual</h3><div class="stk">${[['3d','3D'],['real','2D realista'],['ilu','Ilustrado']].map(([k,n])=>`<button class="btn ${VIS==k?'':'alt'}" data-a="x${k}" aria-pressed="${VIS==k}">${n}</button>`).join('')}</div><p id="m3" style="margin-top:8px;font-weight:500"></p>${teclas()}<h3>Como jogar</h3><p style="font-weight:500">No celular, arraste o dedo na tela para andar. Toque nas barras de vida, fome e sede para se curar, comer ou beber na hora. O botão Auto coleta sozinho o que estiver perto.</p><p style="font-weight:500">No computador, jogue com teclado e mouse. Você pode trocar as teclas nesta mesma tela.</p><p style="font-weight:500">A cada ${HORDA} dias, à noite, uma horda ataca o abrigo, se você estiver nele.</p><p style="font-weight:500">Quase todo dia acontece um evento surpresa. O aviso aparece embaixo dos botões do alto: toque nele para saber mais. Depois de vencer a horda do rádio, o posto manda três pedidos por dia.</p><h3>Créditos</h3><p style="font-weight:500;font-size:14px">Javali feito a partir de "Pig", de Polyfork (polyfork.dev/asset/pig-base), licença CC BY 4.0, com alterações. Galinha e peru feitos a partir de "Chicken", de Polyfork (polyfork.dev/asset/chicken-base), licença CC BY 4.0, com alterações. Texturas de chão do Babylon.js (CC BY 4.0). Corpo humano do MakeHuman e animações de Quaternius (CC0). Motor 3D e textura de madeira: three.js (MIT). Efeitos sonoros de Kenney e de autores do OpenGameArt e do Freesound (CC0).</p>`;
+const ajustes=()=>`${volumes()}<h3>Progresso</h3><p style="font-weight:500">Leve seu jogo ${APP?'para o Claude ou para outro aparelho':'para o app do celular'} com um código.</p><div class="stk"><button class="btn alt" data-a="p:prog">Levar progresso</button></div>${APP?`<p style="font-weight:500;font-size:14px">Medidas da tela: ${medidas()}</p>`:''}<h3>Visual</h3><div class="stk">${[['3d','3D'],['real','2D realista'],['ilu','Ilustrado']].map(([k,n])=>`<button class="btn ${VIS==k?'':'alt'}" data-a="x${k}" aria-pressed="${VIS==k}">${n}</button>`).join('')}</div><p id="m3" style="margin-top:8px;font-weight:500"></p>${teclas()}<h3>Como jogar</h3><p style="font-weight:500">No celular, arraste o dedo na tela para andar. Toque nas barras de vida, fome e sede para se curar, comer ou beber na hora. O botão Auto coleta sozinho o que estiver perto.</p><p style="font-weight:500">No computador, jogue com teclado e mouse. Você pode trocar as teclas nesta mesma tela.</p><p style="font-weight:500">A cada ${HORDA} dias, à noite, uma horda ataca o abrigo, se você estiver nele.</p><p style="font-weight:500">Quase todo dia acontece um evento surpresa. O aviso aparece embaixo dos botões do alto: toque nele para saber mais. Depois de vencer a horda do rádio, o posto manda três pedidos por dia.</p><p style="font-weight:500">Gigantes e o Colosso avisam cada golpe com uma área marcada no chão. Saia dela, espere o chefe cansar e ataque: cansado, ele sofre 50% a mais de dano. As hordas crescem com os dias. Depois delas, conserte o abrigo em Construir.</p><h3>Créditos</h3><p style="font-weight:500;font-size:14px">Javali feito a partir de "Pig", de Polyfork (polyfork.dev/asset/pig-base), licença CC BY 4.0, com alterações. Galinha e peru feitos a partir de "Chicken", de Polyfork (polyfork.dev/asset/chicken-base), licença CC BY 4.0, com alterações. Texturas de chão do Babylon.js (CC BY 4.0). Corpo humano do MakeHuman e animações de Quaternius (CC0). Motor 3D e textura de madeira: three.js (MIT). Efeitos sonoros de Kenney e de autores do OpenGameArt e do Freesound (CC0).</p>`;
 function painel(p,x){
   const top=$('pbody').scrollTop,same=panel==p;
   if(p=='bag'){
@@ -688,13 +742,14 @@ function painel(p,x){
     estacao=x||null;open(p,estacao?OBRAS[estacao].n:'Criar',RECEITAS.map((r,i)=>[r,i]).filter(([r])=>!r.tj).sort((a,b)=>(a[0].l>S.lvl)-(b[0].l>S.lvl)||a[0].l-b[0].l).concat(estacao?[]:RECEITAS.map((r,i)=>[r,i]).filter(([r])=>r.tj)).map(([r,i])=>(r.st||null)==estacao?(r.id.endsWith('_cab')?`<h3 class="tj">${TRAJES[r.tj].n}<small>Completo reduz ${Math.round(TRAJES[r.tj].arm*100)}% do dano</small></h3>`:'')+linha(ITENS[r.id].s,ITENS[r.id].n+(r.q?` (${r.q})`:''),r.d,r.c,r.l,'c'+i,'Criar'):'').join('')+(estacao?'':'<p style="margin-top:12px;font-weight:500">Carnes assadas e ensopado e couro curtido se fazem na fogueira. Ferragem, carvão e barras de ferro e aço, no forno. Construa cada um e toque em Usar ao lado dele.</p>'));
   }else if(p=='build'){
     if(Z.id!='abrigo')return aviso('Só dá para construir no abrigo');
-    open(p,'Construir',Object.keys(OBRAS).map(k=>linha(OBRAS[k].s,OBRAS[k].n,OBRAS[k].d,custoO(k),custoO(k)[k]?1:OBRAS[k].l,'o'+k,'Colocar')).join('')+'<div class="stk"><button class="btn red" data-a="odemolir">Demolir</button></div>');
+    const nG=gastas().length;open(p,'Construir',(nG?`<div class="stk" style="margin:0 0 10px"><button class="btn" data-a="p:conserto">Consertar abrigo (${nG})</button></div>`:'')+Object.keys(OBRAS).map(k=>linha(OBRAS[k].s,OBRAS[k].n,OBRAS[k].d,custoO(k),custoO(k)[k]?1:OBRAS[k].l,'o'+k,'Colocar')).join('')+'<div class="stk"><button class="btn red" data-a="odemolir">Demolir</button></div>');
   }else if(p=='map'){
     const cores={abrigo:['#c67a48','fogueira'],mata:['#6f8a3c','madeira'],pedreira:['#a08474','minerio'],cidade:['#77706c','circuito']};
     const cards=Object.keys(REGIOES).map(k=>{const R=REGIOES[k],ic=`<div class="ic" style="background:${cores[k][0]}"><svg viewBox="0 0 24 24">${(ITENS[cores[k][1]]||OBRAS[cores[k][1]]).s}</svg></div>`,per=(S.grave?.z==k?`<small class="no">Sua mochila perdida está aqui${S.grave.nv>1?', no nível '+S.grave.nv:''}</small>`:'')+(S.ev?.k=='caixa'&&S.ev.z==k?`<small class="ev">Suprimentos caíram aqui: ${evFalta()}</small>`:S.ev?.k=='merc'&&k=='abrigo'?`<small class="ev">Comerciante no abrigo: ${evFalta()}</small>`:'');
       if(k=='abrigo')return`<div class="row">${ic}<div>${R.n}<small>${R.d}</small>${per}</div><button class="btn" data-a="vabrigo" ${Z.id==k?'disabled':''}>${Z.id==k?'Você está aqui':'Voltar'}</button></div>`;
       return`<div class="row" style="grid-template-columns:50px minmax(0,1fr)">${ic}<div>${R.n}<small>${R.d}</small>${per}<div class="nvs">${[1,2,3].map(n=>{const q=ACESSO[k][n-1],ok=S.lvl>=q,aq=Z.id==k&&Z.nv==n;return`<button class="btn nv${n}" data-a="v${k}:${n}" ${ok&&!aq?'':'disabled'}>Nível ${n}<small>${aq?'Você está aqui':ok?PERIGO[n].n:'Requer nível '+q}</small></button>`}).join('')}</div></div></div>`}).join('');
     open(p,'Mapa',`<p style="font-weight:500">Viajar gasta 6 de fome e 8 de sede. Nos níveis 2 e 3 os infectados são mais fortes, mas tudo rende mais e aparecem materiais raros.</p>${cards}`);
+  }else if(p=='conserto'){telaConserto();
   }else if(p=='pedidos'){telaPed();
   }else if(p=='merc'){telaMerc();
   }else if(p=='evento'){telaEv();
@@ -725,6 +780,8 @@ $('pbody').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)re
   if(a=='usar'){const s=S.bag[sel[1]],I=ITENS[s.id];usa(sel[1]);if(!(I.food||I.water||I.heal)||S.bag[sel[1]]!==s)sel=null;painel('bag')}// comida, água e curativo seguem selecionados até acabar a pilha
   else if(a.startsWith('semear:')){const k=a.slice(7);if(tem(k)&&hortaS&&!hortaS.p){tira(k,1);hortaS.p=k;hortaS.c=S.clock;toca('folhas');aviso('Você plantou: '+ITENS[k].n.toLowerCase())}fecha()}
   else if(a=='guardatudo')guardaTudo();
+  else if(a=='conserta')conserta();
+  else if(a=='esquece'){delete S.base.cai;save();painel('conserto')}
   else if(/^pedido\d$/.test(a))pedRecebe(+a[6]);
   else if(a=='pacote')pacRecebe();
   else if(/^troca\d$/.test(a))troca2(+a[5]);
@@ -785,7 +842,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&
 document.oncontextmenu=e=>{if(e.target.tagName!='TEXTAREA')e.preventDefault()};
 const PAINEIS=['bag','craft','build','map'];
 function aperta(a,rep){
-  if(PAINEIS.includes(a)){if(rep)return;if(panel==a)return fecha();if(!panel||['bag','craft','build','map','menu','bau','rosto','usos','horta','pedidos','evento','merc'].includes(panel)){obra=null;obraTxt();sel=null;painel(a)}return}
+  if(PAINEIS.includes(a)){if(rep)return;if(panel==a)return fecha();if(!panel||['bag','craft','build','map','menu','bau','rosto','usos','horta','conserto','pedidos','evento','merc'].includes(panel)){obra=null;obraTxt();sel=null;painel(a)}return}
   if(panel)return;if(a=='atk'||a=='use'){hold[a]=true;if(!rep)a=='atk'?atacar():usar()}else if(a=='troca'){if(!rep)troca()}else if(a=='auto'){if(!rep)togAuto()}else keys[a]=true}
 const larga=a=>{if(a=='atk'||a=='use')hold[a]=false;else keys[a]=false};
 addEventListener('keydown',e=>{if(!playing||e.target.tagName=='TEXTAREA'||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase(),a=acaoDe(k);
@@ -812,5 +869,5 @@ const boot=async d=>{if(d?.v===1)hotData=d;[noDisco,copias]=await Promise.all([d
 addEventListener('pagehide',()=>{if(playing&&!frozen&&souDono())save()});
 window.claude?.hot?.snapshot?.(()=>S?JSON.parse(JSON.stringify(S)):{});
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
-if(location.protocol=='file:'||location.hostname=='localhost')window.jogoTeste=()=>({troca,naMao,get gesto(){return gesto},somQuadro,S,get Z(){return Z},get en(){return en},entra,passo,painel,novoEvento,fere,nasce,atacar,coleta,get panel(){return panel},set obra(v){obra=v;obraTxt()},constroi,desenha,save,hud});
+if(location.protocol=='file:'||location.hostname=='localhost')window.jogoTeste=()=>({troca,naMao,get gesto(){return gesto},somQuadro,S,get Z(){return Z},get en(){return en},entra,passo,painel,novoEvento,fere,nasce,atacar,coleta,get panel(){return panel},set obra(v){obra=v;obraTxt()},constroi,desenha,save,hud,get hold(){return hold},set joy(v){joy=v},comecaHorda,get ondas(){return ondas}});
 }

@@ -141,7 +141,8 @@ const LOOT_NV={mata:[0,0,['carvao:3','madeirad:3','bandagem:3','polvora:2','carn
 const EXTRA_EN={mata:[0,{},{corredor:4,soldado:2},{corredor:6,soldado:5,gigante:1}],pedreira:[0,{},{corredor:3,soldado:3,gigante:1},{corredor:5,soldado:6,gigante:2}],cidade:[0,{},{soldado:5,gigante:1},{soldado:9,gigante:2,colosso:1}]};
 BICHOS.gigante.s=1.75;
 BICHOS.soldado={hp:58,v:88,dmg:10,cd:1,r:16,s:1.1,see:260,xp:18,shirt:'#3a4231',loot:{sucata:.6,polvora:.3,pano:.4}};
-BICHOS.colosso={hp:580,v:72,dmg:22,cd:1.7,r:36,s:2.4,see:340,xp:220,shirt:'#4a1f1c',loot:{titanio:1,kevlar:1,circuito:1,aco:1}};
+BICHOS.gigante.v=100;
+BICHOS.colosso={hp:1200,v:112,dmg:22,cd:1.7,r:36,s:2.4,see:340,xp:220,shirt:'#4a1f1c',loot:{titanio:1,kevlar:1,circuito:1,aco:1}};
 MISSOES.push(['O posto pede ajuda: explore um local de nível 2','nv2',1],['Consiga 4 carvões','g_carvao',4],['Funda 4 barras de aço no forno','c_aco',4],['Crie uma pistola','c_pistola',1],['Vista as 4 peças do traje de patrulha','conj_patrulha',1],
  ['Derrote 3 gigantes','k_gigante',3],['Entre em um local de nível 3','nv3',1],['Vista as 4 peças do traje tático','conj_tatico',1],['Crie um rifle','c_rifle',1],['Derrote o Colosso da Cidade nível 3','k_colosso',1],['Vista as 4 peças do traje blindado','conj_blindado',1]);
 DICAS.push([['Suba até o nível 5 e abra o Mapa.','Escolha o nível 2 da Mata do Ipê.','Os infectados têm o dobro de vida, mas tudo rende mais.'],'map','Abrir Mapa'],
@@ -171,6 +172,13 @@ for(const t in TRAJES){const T=TRAJES[t];Object.keys(PECAS).forEach((k,i)=>{cons
 // chance de achar uma peça em caixas, por local e nível de perigo
 const LOOT_TRAJE={mata:[0,['roupa',.12],['patrulha',.16],['tatico',.18]],pedreira:[0,['colete',.14],['patrulha',.2],['tatico',.22]],cidade:[0,['colete',.08],['patrulha',.09],['tatico',.09]]};
 const QUEDA_TRAJE={soldado:[0,['patrulha',.05],['patrulha',.12],['tatico',.12]],gigante:[0,['colete',.35],['patrulha',.45],['blindado',.25]],colosso:[0,0,0,['blindado',1]]};
+
+// ---------- Golpes dos chefes ----------
+// pan = pancada no chão (raio), inv = investida (velocidade e alcance), ped = pedra arremessada. av = segundos de aviso, f = força
+const CHEFES={gigante:{pan:{av:1,raio:140,f:.9},inv:{av:.95,v:400,alc:400,f:1.1},esp:3.2,cansa:1.6},
+ colosso:{pan:{av:.95,raio:168,f:1},inv:{av:.85,v:470,alc:480,f:1.2},ped:{av:1.15,raio:78,f:.7},esp:2.4,cansa:1.5}};
+// horda: quantos infectados, gigantes e Colossos vêm em cada noite de horda
+const tamHorda=d=>({n:d<=12?6+d:Math.min(40,18+Math.round((d-12)*.35)),g:d<20?0:Math.min(4,1+Math.floor((d-20)/20)),c:d>=40&&d%20==0?1:0});
 
 // ---------- Horta, caça e cozinha ----------
 const SEM=c=>P('M8 5c5 4 5 9 0 13-5-4-5-9 0-13z',c)+P('M16 7c4 4 4 8 0 12-4-4-4-8 0-12z',c)+L('M8 9v5M16 11v4','#4a2516',1.3);
