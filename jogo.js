@@ -181,7 +181,7 @@ function poe(list,max,id,n,d){const I=ITENS[id];
   if(I.dur||I.bag||I.arm){while(n>0&&list.length<max){list.push({id,n:1,d:d??I.dur});n--}return n}
   for(const s of list)if(s.id==id&&s.n<PILHA){const q=Math.min(n,PILHA-s.n);s.n+=q;n-=q;if(!n)return 0}
   while(n>0&&list.length<max){const q=Math.min(n,PILHA);list.push({id,n:q});n-=q}return n}
-function ganha(id,n){const r=poe(S.bag,cap(),id,n),g=n-r;if(g){conta('g_'+id,g);texto(S.x,S.y-50,`+${g} ${ITENS[id].n}`)}if(r)aviso('Mochila cheia');return g}
+function ganha(id,n,d){const r=poe(S.bag,cap(),id,n,d),g=n-r;if(g){conta('g_'+id,g);texto(S.x,S.y-50,`+${g} ${ITENS[id].n}`)}if(r)aviso('Mochila cheia');return g}
 function tira(id,n){for(let i=S.bag.length-1;i>=0&&n>0;i--)if(S.bag[i].id==id){const q=Math.min(n,S.bag[i].n);S.bag[i].n-=q;n-=q;if(!S.bag[i].n)S.bag.splice(i,1)}}
 const pode=c=>Object.keys(c).every(k=>tem(k)>=c[k]);
 function conta(k,n=1){S.ct[k]=(S.ct[k]||0)+n;while(S.m<MISSOES.length){const m=MISSOES[S.m];if((S.ct[m[1]]||0)<m[2])break;S.m++;xp(12+S.m*4);aviso('Missão cumprida: '+m[0]);toca('missao')}}
@@ -220,15 +220,15 @@ function novoEvento(k){const d=dia(S.clock),h=S.clock%DIA,i0=(d-1)*DIA;
 function poeEv(){const e=S.ev;if(!e)return;
   const livre=(x,y,r)=>!bate(x,y,r,false)&&!Z.nodes.some(n=>vivo(n)&&hyp(n.x-x,n.y-y)<(COISAS[n.k].r?COISAS[n.k].r+34:26));
   if(e.k=='caixa'&&Z.id==e.z){if(e.x==null){let b=null,bd=0;for(let t=0;t<400&&bd<520;t++){const x=C*3+rnd()*(Z.m-C*6),y=C*3+rnd()*(Z.m-C*6),d=hyp(x-S.x,y-S.y);if(d>bd&&livre(x,y,30)){b=[x,y];bd=d}}if(!b)return;[e.x,e.y]=b}
-    if(!e.it){const L=sorteia(QUEDA[Z.nv],4).map(lista1);L.push({id:pecaDe(rnd()<.5&&Z.nv<2?'roupa':['','colete','patrulha','tatico'][Z.nv]),n:1});e.it=L}
+    if(!e.it){const L=sorteia(QUEDA[Z.nv],4).map(lista1);L.push({id:pecaDe(rnd()<.5&&Z.nv<2?'roupa':['','colete','patrulha','tatico'][Z.nv]),n:1});if(rnd()<QUEDA_ARMA[0]){const id=sorteia(QUEDA_ARMA[Z.nv],1)[0];L.unshift({id,n:1,d:Math.ceil(ITENS[id].dur/2)})}e.it=L}
     delete S.gone[9001];Z={...Z,nodes:[...Z.nodes.filter(n=>n.i!=9001),{i:9001,k:'queda',x:e.x,y:e.y,hp:1,v:0,s:1,sh:0}]};
     for(let i=0;i<3+Z.nv;i++)for(let t=0;t<20;t++){const a=rnd()*6.283,d=80+rnd()*110,x=e.x+Math.cos(a)*d,y=e.y+Math.sin(a)*d;if(!bate(x,y,16,false)&&hyp(x-S.x,y-S.y)>260){nasce(i?'lento':'corredor',x,y);break}}}
   else if(e.k=='merc'&&Z.id=='abrigo'&&e.x==null){let b=null,bd=1e9;const st=Object.keys({...S.base.st,...S.base.fl}).map(k=>k.split(',').map(Number));
     for(const perto of[2,1,0]){for(let y=3;y<Z.sz-3;y++)for(let x=3;x<Z.sz-3;x++){const px=x*C+24,py=y*C+24,d=hyp(px-S.x,py-S.y);if(d<150||d>=bd||st.some(q=>Math.max(Math.abs(q[0]-x),Math.abs(q[1]-y))<=perto)||!livre(px,py,18))continue;bd=d;b=[px,py]}if(b)break}
     if(b)[e.x,e.y]=b}}
 function fimEvento(t){const e=S.ev;if(e.k=='caixa'&&Z.id==e.z)S.gone[9001]=Math.round(S.clock);S.evU=e.k;S.evP=S.clock+entre(200,400);S.ev=null;aviso(t||{caixa:'Os suprimentos foram levados.',merc:'O comerciante foi embora.',chuva:'A tempestade passou.',lua:'A lua vermelha se foi.'}[e.k]);save()}
-function abreQueda(){cd=.4;swing=1;gesto='mexe';hold.use=false;auto=false;bAutoUI();const e=S.ev;if(e?.k!='caixa')return;e.it=e.it.filter(s=>(s.n-=ganha(s.id,s.n))>0);toca('caixa');
-  if(e.it.length)return aviso('Mochila cheia, ainda restam itens');conta('queda');xp(Math.round(xpMax()*.08));lasca(e.x,e.y-14,'#dda566',12);fimEvento('Você pegou todos os suprimentos!')}
+function abreQueda(){cd=.4;swing=1;gesto='mexe';hold.use=false;auto=false;bAutoUI();const e=S.ev;if(e?.k!='caixa')return;const arma=e.it.find(s=>ITENS[s.id].w);e.it=e.it.filter(s=>(s.n-=ganha(s.id,s.n,s.d))>0);toca('caixa');
+  if(e.it.length)return aviso('Mochila cheia, ainda restam itens');conta('queda');xp(Math.round(xpMax()*.08));lasca(e.x,e.y-14,'#dda566',12);fimEvento(arma?`Você achou uma arma: ${ITENS[arma.id].n}!`:'Você pegou todos os suprimentos!')}
 function evPasso(dt){
   if(!Number.isFinite(S.evP))S.evP=S.clock+40;
   if(!S.ev){if(S.clock>=S.evP&&S.lvl>=3)novoEvento()}
