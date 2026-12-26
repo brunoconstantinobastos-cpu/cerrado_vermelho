@@ -177,8 +177,8 @@ const QUEDA_TRAJE={soldado:[0,['patrulha',.05],['patrulha',.12],['tatico',.12]],
 // pan = pancada no chão (raio), inv = investida (velocidade e alcance), ped = pedra arremessada. av = segundos de aviso, f = força
 const CHEFES={gigante:{pan:{av:1,raio:140,f:.9},inv:{av:.95,v:400,alc:400,f:1.1},esp:3.2,cansa:1.6},
  colosso:{pan:{av:.95,raio:168,f:1},inv:{av:.85,v:470,alc:480,f:1.2},ped:{av:1.15,raio:78,f:.7},esp:2.4,cansa:1.5}};
-// horda: quantos infectados, gigantes e Colossos vêm em cada noite de horda
-const tamHorda=d=>({n:d<=12?6+d:Math.min(40,18+Math.round((d-12)*.35)),g:d<20?0:Math.min(4,1+Math.floor((d-20)/20)),c:d>=40&&d%20==0?1:0});
+// horda: quantos infectados e gigantes vêm em cada noite de horda (o Colosso fica fora dela)
+const tamHorda=d=>({n:d<=12?6+d:Math.min(50,20+Math.round((d-12)*.48)),g:d<20?0:Math.min(4,1+Math.floor((d-20)/20))});
 
 // ---------- Horta, caça e cozinha ----------
 const SEM=c=>P('M8 5c5 4 5 9 0 13-5-4-5-9 0-13z',c)+P('M16 7c4 4 4 8 0 12-4-4-4-8 0-12z',c)+L('M8 9v5M16 11v4','#4a2516',1.3);

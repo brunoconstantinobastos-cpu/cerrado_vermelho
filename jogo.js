@@ -402,9 +402,9 @@ function passo(dt){
   const N=noite(),lua=temEv('lua');evPasso(dt);
   if(Z.id=='abrigo'){
     if(N&&!antes){const d=dia(S.clock);if(d%HORDA==0&&S.hordaDia!=d){S.hordaDia=d;comecaHorda(d)}else aviso('Anoiteceu. Fique perto do fogo.')}
-    if(ondas)passaHorda(dt,N);
     if(N&&!horda&&!ondas&&en.filter(e=>e.caca).length<Math.min(6,1+dia(S.clock))+(lua?3:0)&&rnd()<dt*(lua?.1:.06))solta(1);
-    if(!N&&antes)aviso(proxH()==dia(S.clock)?'Amanheceu. A horda ataca hoje à noite!':'Amanheceu');
+    if(!N&&antes&&!(ondas&&!ondas.L.length&&en.filter(e=>e.hd).length<=3))aviso(proxH()==dia(S.clock)?'Amanheceu. A horda ataca hoje à noite!':'Amanheceu');
+    if(ondas)passaHorda(dt,N);
     if(!N&&!horda)for(let i=en.length-1;i>=0;i--)if(en[i].caca&&rnd()<dt*.15){lasca(en[i].x,en[i].y-10,'#d9c39a',10);en.splice(i,1)}
     if(horda&&!en.some(e=>e.caca)){horda=0;conta('vitoria');save();open('fim','O rádio respondeu!',`<p>“Aqui é o posto do Planalto. Recebemos seu sinal. Há outros sobreviventes, mas os locais mais perigosos precisam ser limpos. Contamos com você.”</p><p>Você venceu a horda no dia ${dia(S.clock)}. Novas missões foram liberadas.</p><div class="stk"><button class="btn" data-a="fechar">Continuar</button></div>`)}
     for(const i in S.base.gone)if(S.clock-S.base.gone[i]>600){const n=Z.nodes.find(n=>n.i==i);if(!n||(hyp(n.x-S.x,n.y-S.y)>120&&!S.base.st[key(cel(n.x),cel(n.y))]&&!S.base.fl[key(cel(n.x),cel(n.y))])){delete S.base.gone[i];if(n)n.hp=COISAS[n.k].hp}}
@@ -471,11 +471,12 @@ function conserta(){if(Z.id!='abrigo'||naHorda()||horda)return;const p=conta1(ga
 let ondas=null;
 const naHorda=()=>!!ondas&&(ondas.L.length>0||en.some(e=>e.hd));
 function comecaHorda(d){const H=tamHorda(d),q=Math.ceil(H.n/14),L=Array.from({length:q},(_,i)=>({n:Math.floor(H.n/q)+(i<H.n%q?1:0),k:[]}));
-  for(let i=0;i<H.g;i++)L[q-1-i%q].k.push('gigante');if(H.c)L[q-1].k.push('colosso');ondas={L,q,i:0,t:0};proxOnda();if(q>1)aviso(`Noite de horda! São ${q} ondas. Proteja o abrigo.`);else aviso('Noite de horda! Proteja o abrigo.');toca('horda');shake=.5}
+  for(let i=0;i<H.g;i++)L[q-1-i%q].k.push('gigante');ondas={L,q,i:0,t:0};proxOnda();if(q>1)aviso(`Noite de horda! São ${q} ondas. Proteja o abrigo.`);else aviso('Noite de horda! Proteja o abrigo.');toca('horda');shake=.5}
 function proxOnda(){const o=ondas.L.shift(),a=en.length;ondas.i++;ondas.t=45;solta(o.n);o.k.forEach(nasceBorda);for(const e of en.slice(a))e.hd=1;return o}
-function passaHorda(dt,N){if(!N){ondas=null;return}ondas.t-=dt;const r=en.filter(e=>e.hd).length;
-  if(ondas.L.length){if(r<=4||ondas.t<0&&r<=10){const o=proxOnda();toca('horda');shake=.4;aviso(o.k.includes('colosso')?'O Colosso está vindo!':o.k.length?`Onda ${ondas.i} de ${ondas.q}: há gigantes no meio!`:`Onda ${ondas.i} de ${ondas.q}!`)}}
-  else if(!r){ondas=null;conta('horda');xp(Math.round(xpMax()*.15));aviso('Você venceu a horda! Conserte o abrigo.');toca('missao');save()}}
+function venceHorda(){ondas=null;conta('horda');xp(Math.round(xpMax()*.15));aviso('Você venceu a horda! Conserte o abrigo.');toca('missao');save()}
+function passaHorda(dt,N){const r=en.filter(e=>e.hd).length;if(!N){if(!ondas.L.length&&r<=3)venceHorda();ondas=null;return}ondas.t-=dt;
+  if(ondas.L.length){if(r<=4||ondas.t<0&&r<=10){const o=proxOnda();toca('horda');shake=.4;aviso(o.k.length?`Onda ${ondas.i} de ${ondas.q}: há gigantes no meio!`:`Onda ${ondas.i} de ${ondas.q}!`)}}
+  else if(!r)venceHorda()}
 function bicho(e,dt,N){
   const B=BICHOS[e.k],dx=S.x-e.x,dy=S.y-e.y;if(!Number.isFinite(dx+dy)){en.splice(en.indexOf(e),1);return}
   const d=hyp(dx,dy)||1;e.cd-=dt;e.hit-=dt;
