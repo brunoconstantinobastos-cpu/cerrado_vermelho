@@ -229,8 +229,8 @@ const EVENTOS={
  lua:{n:'Lua vermelha',d:'Os infectados dão o dobro de experiência e de itens, mas aparecem mais deles no abrigo.',cor:'#8f1f0e',s:P('M12 3a9 9 0 100 18 9 9 0 000-18z','#d8402a')+P('M8 8a2 2 0 100 4 2 2 0 000-4zM14 12a2.500 2.500 0 100 5 2.500 2.500 0 000-5z','#a12612')}};
 // o que vem na caixa que cai, por nível de perigo do local
 const QUEDA=[null,['ferro:6','couro:5','bandagem:4','corda:3','circuito:2','flecha:20','agua:4'],['aco:4','polvora:5','municao:20','kit:2','madeirad:6','kevlar:2','circuito:3'],['aco:6','titanio:3','kevlar:5','kit:3','municao:30','polvora:6','circuito:4']];
-// chance de vir também uma arma usada, com metade da durabilidade
-const QUEDA_ARMA=[.25,['arco','facao'],['pistola','guerra'],['escopeta','rifle']];
+// chance de vir também uma arma nova
+const QUEDA_ARMA=[.15,['arco','facao'],['pistola','guerra'],['escopeta','rifle']];
 // trocas do comerciante: [dá, quanto, recebe, quanto, nível]
 const TROCAS=[['madeira',15,'couro',4,1],['fibra',12,'bandagem',4,1],['pedra',15,'ferro',4,1],['fruta',8,'agua',5,1],['pena',6,'flecha',20,3],['pano',6,'corda',3,3],['ave',3,'courot',3,4],['sucata',10,'circuito',2,4],['ferro',6,'aco',4,6],['cenoura',6,'kit',2,6],['ensopado',2,'ferragem',8,6],['carvao',6,'polvora',6,7],['morango',8,'municao',20,7],['madeirad',6,'kevlar',3,10],['aco',6,'titanio',2,12]];
 // pedidos do rádio: k = conta o que você faz depois do pedido; e = entrega itens. Cabem num dia do jogo

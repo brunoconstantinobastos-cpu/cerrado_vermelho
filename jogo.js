@@ -220,7 +220,7 @@ function novoEvento(k){const d=dia(S.clock),h=S.clock%DIA,i0=(d-1)*DIA;
 function poeEv(){const e=S.ev;if(!e)return;
   const livre=(x,y,r)=>!bate(x,y,r,false)&&!Z.nodes.some(n=>vivo(n)&&hyp(n.x-x,n.y-y)<(COISAS[n.k].r?COISAS[n.k].r+34:26));
   if(e.k=='caixa'&&Z.id==e.z){if(e.x==null){let b=null,bd=0;for(let t=0;t<400&&bd<520;t++){const x=C*3+rnd()*(Z.m-C*6),y=C*3+rnd()*(Z.m-C*6),d=hyp(x-S.x,y-S.y);if(d>bd&&livre(x,y,30)){b=[x,y];bd=d}}if(!b)return;[e.x,e.y]=b}
-    if(!e.it){const L=sorteia(QUEDA[Z.nv],4).map(lista1);L.push({id:pecaDe(rnd()<.5&&Z.nv<2?'roupa':['','colete','patrulha','tatico'][Z.nv]),n:1});if(rnd()<QUEDA_ARMA[0]){const id=sorteia(QUEDA_ARMA[Z.nv],1)[0];L.unshift({id,n:1,d:Math.ceil(ITENS[id].dur/2)})}e.it=L}
+    if(!e.it){const L=sorteia(QUEDA[Z.nv],4).map(lista1);L.push({id:pecaDe(rnd()<.5&&Z.nv<2?'roupa':['','colete','patrulha','tatico'][Z.nv]),n:1});if(rnd()<QUEDA_ARMA[0]){const id=sorteia(QUEDA_ARMA[Z.nv],1)[0];L.unshift({id,n:1,d:ITENS[id].dur})}e.it=L}
     delete S.gone[9001];Z={...Z,nodes:[...Z.nodes.filter(n=>n.i!=9001),{i:9001,k:'queda',x:e.x,y:e.y,hp:1,v:0,s:1,sh:0}]};
     for(let i=0;i<3+Z.nv;i++)for(let t=0;t<20;t++){const a=rnd()*6.283,d=80+rnd()*110,x=e.x+Math.cos(a)*d,y=e.y+Math.sin(a)*d;if(!bate(x,y,16,false)&&hyp(x-S.x,y-S.y)>260){nasce(i?'lento':'corredor',x,y);break}}}
   else if(e.k=='merc'&&Z.id=='abrigo'&&e.x==null){let b=null,bd=1e9;const st=Object.keys({...S.base.st,...S.base.fl}).map(k=>k.split(',').map(Number));

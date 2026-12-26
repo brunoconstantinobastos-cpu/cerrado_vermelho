@@ -2,7 +2,7 @@
 // ARQ é preenchido por monta_app.py: cada arquivo com a marca do seu conteúdo, para baixar só o que mudou.
 const ARQ={
  "app.js": "eeac391e9708",
- "dados.js": "cc617cb0835c",
+ "dados.js": "9923f5dec663",
  "fontes/lilita-one_0.woff2": "8d6cd0f29873",
  "fontes/nunito-sans_1.woff2": "39184f4d0111",
  "fontes/saira-stencil-one_2.woff2": "25f15355101b",
@@ -12,7 +12,7 @@ const ARQ={
  "icones/chapeu-512.png": "75aa2d2dc12b",
  "icones/chapeu-512m.png": "5a9be647ccfc",
  "index.html": "32bdde7bc8ca",
- "jogo.js": "e7dcfb7f2063",
+ "jogo.js": "76c26751f78a",
  "manifest.webmanifest": "ae5e6aad5aae",
  "modelos.bin": "39845a5eed35",
  "mundo3d.js": "04d8604a7e4b",
