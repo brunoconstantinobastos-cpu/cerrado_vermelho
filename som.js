@@ -18,7 +18,12 @@ function abre(){
   abrindo=carrega()}
 async function carrega(){const b=await efe;if(!b)return;const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));
   // poucos por vez, para não travar o celular
-  const f=[...h];const um=async()=>{for(let i;i=f.shift();)try{const a=await A.decodeAudioData(b.slice(4+n+i.o,4+n+i.o+i.t));let s=0;if(!i.l){const c=a.getChannelData(0);while(s<c.length&&Math.abs(c[s])<.006)s++;s=Math.max(0,s/a.sampleRate-.001)}(B[i.n]??=[]).push({a,s,d:i.d})}catch(e){console.warn('som',i.n,e)}};await Promise.all([um(),um(),um()]);SOM.pronto=true}
+  const f=[...h];const um=async()=>{for(let i;i=f.shift();)try{const a=await A.decodeAudioData(b.slice(4+n+i.o,4+n+i.o+i.t));let s=0;if(!i.l){const c=a.getChannelData(0);while(s<c.length&&Math.abs(c[s])<.006)s++;s=Math.max(0,s/a.sampleRate-.001)}(B[i.n]??=[]).push({a,s,d:i.d})}catch(e){console.warn('som',i.n,e)}};await Promise.all([um(),um(),um()]);
+  // chuva e trovão são gerados aqui mesmo: ruído filtrado
+  {const sr=A.sampleRate,faz=(s,f)=>{const a=A.createBuffer(1,s*sr|0,sr),c=a.getChannelData(0);f(c,c.length);return a},m=.4*sr|0;
+    B.l_chuva=[{a:faz(5,(c,n)=>{let l=0,b=0;for(let i=0;i<n;i++){const w=rd()*2-1;l+=(w-l)*.28;b+=(l-b)*.02;c[i]=(l-b)*.3*(rd()<.0009?1.6:1)}const L=4.5*sr|0,o=.06*sr|0;for(let i=0;i<m;i++){const k=i/m;c[o+i]=c[o+i]*k+c[o+L+i]*(1-k)}}),s:0,d:4.5}];
+    B.trovao=[{a:faz(3.6,(c,n)=>{let l=0,q=0;for(let i=0;i<n;i++){const t=i/sr;l+=((rd()*2-1)-l)*.018;q+=(l-q)*.09;c[i]=q*5*Math.min(1,t*9)*Math.exp(-t*1.25)*(1+.5*Math.sin(t*7)*Math.sin(t*2.3))}}),s:0}]}
+  SOM.pronto=true}
 const emLaco=(b,d,saida)=>{const s=A.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+d;const g=A.createGain();g.gain.value=0;s.connect(g).connect(saida);s.start(0,.06+rd()*d*.9);return g};
 const vai=(g,v,t=.5)=>g.gain.setTargetAtTime(v,A.currentTime,t);
 /* ---------- efeitos ---------- */
@@ -57,7 +62,7 @@ SOM.quadro=(J,dt)=>{SOM.cala(!!J.S.mudo);if(!A)return;const{S,Z,en,T}=J;ouv=S;
   if((uiT+=dt)<.2)return;const pa=uiT;uiT=0;
   // ambiente: hora do dia, região e o que está por perto
   const n=J.noite,c=Z.id=='cidade',p=Z.id=='pedreira',m=Z.id=='mata',pr=(d,a)=>lim(1-d/a,0,1)**1.4;
-  cama('l_passaros',(1-n)*(c?.12:p?.2:m?.95:.7));cama('l_mata',(1-n)*(m?.8:c||p?0:.45));cama('l_vento',c?.95:p?.8:.28+n*.15);cama('l_grilos',n*(c?.35:.9));cama('l_grilos2',n*(m?.8:c?.1:.45));cama('l_fogo',pr(J.fogo,330)*1.1);cama('l_agua',pr(J.agua,330)*.8);
+  cama('l_passaros',(1-n)*(c?.12:p?.2:m?.95:.7));cama('l_mata',(1-n)*(m?.8:c||p?0:.45));cama('l_vento',c?.95:p?.8:.28+n*.15);cama('l_grilos',n*(c?.35:.9));cama('l_grilos2',n*(m?.8:c?.1:.45));cama('l_fogo',pr(J.fogo,330)*1.1);cama('l_agua',pr(J.agua,330)*.8);cama('l_chuva',J.chuva?.9:0);if(J.chuva&&!J.pausa&&rd()<pa/16)SOM.toca('trovao',{v:.7,min:6,var:.2});
   if((ambT-=pa)<0&&!J.pausa){ambT=9+rd()*14;const x=S.x+(rd()<.5?-1:1)*(180+rd()*200),y=S.y-150;if(J.agua<450&&(n>.4||rd()<.3))SOM.toca('sapo',{x,y,v:.8,alc:350});else if((c||p)&&n<.5)SOM.toca('corvo',{x,y,alc:400,var:.12});else if(n>.5)SOM.toca('zumbi',{x:x+(x>S.x?260:-260),y,v:.5,r:.82,alc:400})}
   // música: a de combate segura uns segundos depois que o perigo passa
   if(nz>1||perto>2||en.some(e=>e.ag&&GR(e.k)&&Math.hypot(e.x-S.x,e.y-S.y)<700))quente=6;else if(perto&&quente>0)quente=Math.max(quente,2);quente-=pa;musica(quente>0?'luta':n>.5?'noite':'dia')};

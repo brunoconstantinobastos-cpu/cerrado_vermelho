@@ -219,3 +219,35 @@ MISSOES.push(['Cace 3 galinhas ou perus','k_ave',3],['Plante e colha cenouras na
 DICAS.push([['Elas ficam na Mata do Ipê e em volta do abrigo.','Fogem quando você chega perto, mas cansam logo. Corra atrás ou use o arco.','Dão carne e penas, que servem para fazer flechas.']],
  [['A semente de cenoura sai do capim e das caixas da Mata e da Pedreira.','Fique ao lado da horta, toque em Plantar e escolha a semente.','Fica pronta em 3 minutos e devolve pelo menos 1 semente.'],'build','Abrir Construir'],
  [['Junte 2 cenouras, 1 carne crua, 1 água limpa e 1 madeira.','Fique ao lado da fogueira e toque em Cozinhar.']]);
+
+// ---------- Eventos surpresa e pedidos do rádio ----------
+COISAS.queda={n:'Abrir',hp:1,r:24,xp:0};
+const EVENTOS={
+ caixa:{n:'Queda de suprimentos',d:'Uma caixa caiu de paraquedas. Vá até lá e siga a seta azul. Há infectados por perto.',cor:'#c23a24',s:P('M2 9C3 1 21 1 22 9l-10 8z','#c23a24')+P('M8.500 9c0-7 7-7 7 0l-3.500 8z','#f6e6c6')+P('M8 15h8v7H8z','#8a5227')},
+ merc:{n:'Comerciante no abrigo',d:'Ele troca itens até anoitecer. Siga a seta azul e toque em Trocar.',cor:'#4f7a3a',s:P('M5 21v-7c0-5 14-5 14 0v7z','#4f7a3a')+P('M8 8c0-6 8-6 8 0 0 5-8 5-8 0z','#c98a5c')+P('M3 7h18l-4-2c-1-5-9-5-10 0z','#6a3b18')},
+ chuva:{n:'Tempestade',d:'Os coletores enchem 4 vezes mais rápido, a horta cresce em dobro e a chuva mata um pouco da sede. Os infectados enxergam menos, e você também.',cor:'#2c86a8',s:P('M5 13c-4-1-3-7 1-7 2-5 10-5 11 0 5 0 5 7 1 7z','#8fa3ad')+L('M7 16l-1.500 4M12 16l-1.500 4M17 16l-1.500 4','#4fb0d0',2)},
+ lua:{n:'Lua vermelha',d:'Os infectados dão o dobro de experiência e de itens, mas aparecem mais deles no abrigo.',cor:'#8f1f0e',s:P('M12 3a9 9 0 100 18 9 9 0 000-18z','#d8402a')+P('M8 8a2 2 0 100 4 2 2 0 000-4zM14 12a2.500 2.500 0 100 5 2.500 2.500 0 000-5z','#a12612')}};
+// o que vem na caixa que cai, por nível de perigo do local
+const QUEDA=[null,['ferro:6','couro:5','bandagem:4','corda:3','circuito:2','flecha:20','agua:4'],['aco:4','polvora:5','municao:20','kit:2','madeirad:6','kevlar:2','circuito:3'],['aco:6','titanio:3','kevlar:5','kit:3','municao:30','polvora:6','circuito:4']];
+// trocas do comerciante: [dá, quanto, recebe, quanto, nível]
+const TROCAS=[['madeira',15,'couro',4,1],['fibra',12,'bandagem',4,1],['pedra',15,'ferro',4,1],['fruta',8,'agua',5,1],['pena',6,'flecha',20,3],['pano',6,'corda',3,3],['ave',3,'courot',3,4],['sucata',10,'circuito',2,4],['ferro',6,'aco',4,6],['cenoura',6,'kit',2,6],['ensopado',2,'ferragem',8,6],['carvao',6,'polvora',6,7],['morango',8,'municao',20,7],['madeirad',6,'kevlar',3,10],['aco',6,'titanio',2,12]];
+// pedidos do rádio: k = conta o que você faz depois do pedido; e = entrega itens. Cabem num dia do jogo
+const PEDIDOS=[
+ {k:'k_inf',t:'Derrote # infectados',n:[6,10],l:1,q:'Limpe o caminho para quem está tentando chegar ao posto.',i:'lanca'},
+ {k:'k_ave',t:'Cace # aves',n:[2,3],l:1,q:'A despensa do posto está vazia.',i:'avec'},
+ {k:'k_javali',t:'Derrote # javalis',n:[2,3],l:1,q:'Eles estão destruindo a plantação de uma família.',i:'carnec'},
+ {k:'g_madeira',t:'Colete # madeiras',n:[20,32],l:1,q:'Vamos avisar onde deixar uma parte. O resto é seu.',i:'madeira'},
+ {k:'g_pedra',t:'Colete # pedras',n:[20,28],l:1,q:'Precisamos saber quanto a região ainda rende.',i:'pedra'},
+ {k:'g_minerio',t:'Colete # minérios de ferro',n:[10,16],l:3,q:'O posto quer mapear o minério da Pedreira.',i:'minerio'},
+ {k:'cx',t:'Abra # caixas',n:[2,4],l:1,q:'Alguém escondeu mensagens nas caixas da região.',i:'circuito'},
+ {k:'horta',t:'Colha # vezes na horta',n:[2,3],l:3,q:'Queremos provar que dá para plantar aqui de novo.',i:'cenoura'},
+ {k:'k_gigante',t:'Derrote # gigante',n:[1,1],l:8,q:'Ele está bloqueando a estrada para o posto.',i:'guerra'},
+ {e:'carne',t:'Entregue # carnes assadas',n:[2,4],l:1,q:'Chegaram sobreviventes com fome.'},
+ {e:'agua',t:'Entregue # águas limpas',n:[4,6],l:1,q:'O poço do posto secou.'},
+ {e:'bandagem',t:'Entregue # bandagens',n:[3,5],l:1,q:'Os feridos precisam de curativos.'},
+ {e:'corda',t:'Entregue # cordas',n:[2,3],l:3,q:'Vamos içar uma antena nova.'},
+ {e:'ferro',t:'Entregue # barras de ferro',n:[4,7],l:4,q:'O portão do posto não aguenta outra horda.'},
+ {e:'couro',t:'Entregue # couros',n:[3,5],l:3,q:'As botas da patrulha estão no fim.'},
+ {e:'aco',t:'Entregue # barras de aço',n:[2,4],l:7,q:'Estamos consertando o gerador.'},
+ {e:'ensopado',t:'Entregue # ensopados',n:[1,2],l:5,q:'As crianças do posto pediram comida de verdade.'}];
+const PREMIOS=[null,['ferro:4','bandagem:4','couro:4','corda:3','circuito:1','flecha:20'],['aco:3','kit:2','municao:20','polvora:4','kevlar:1','circuito:2'],['aco:5','kevlar:3','titanio:2','kit:3','municao:30','madeirad:5']];
