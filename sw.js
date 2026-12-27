@@ -14,7 +14,7 @@ const ARQ={
  "icones/chapeu-512.png": "75aa2d2dc12b",
  "icones/chapeu-512m.png": "5a9be647ccfc",
  "index.html": "84c3fdceccae",
- "jogo.js": "819a20894b6d",
+ "jogo.js": "3de297decb93",
  "manifest.webmanifest": "ae5e6aad5aae",
  "modelos.bin": "39845a5eed35",
  "mundo3d.js": "5660dda18b0c",

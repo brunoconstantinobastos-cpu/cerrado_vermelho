@@ -475,7 +475,7 @@ function constroi(cx,cy){
 // ingredientes com miniatura; fica vermelho só o que falta
 const custoI=c=>`<div class="ing">${Object.keys(c).map(k=>`<span class="${tem(k)<c[k]?'no':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ITENS[k].s}</svg>${ITENS[k].n} <b>${tem(k)}/${c[k]}</b></span>`).join('')}</div>`;
 const custo=c=>Object.keys(c).map(k=>`${ITENS[k].n} ${tem(k)}/${c[k]}`).join(', ');
-function obraTxt(){if(obra!=obraA){obraA=obra;fant=null;gir=ultG[obra]||0}const gv=giravel(obra);$('bGira').hidden=$('bPoe').hidden=!gv;$('build').hidden=!obra;$('acts').hidden=!!obra;if(!obra)return;$('btxt').textContent=obra=='guardar'?'Toque no que quer guardar na mochila: baú, fogueira, coletor, horta, forno ou mesa. Nada se perde.':obra=='demolir'?'Toque numa construção para demolir. Você recupera metade do material.':`${OBRAS[obra].n}: ${gv?'toque no chão para escolher o lugar. A seta mostra a frente.':'toque onde quer colocar.'} ${custo(custoO(obra))}${OBRAS[obra].troca?`. Ou toque ${{janela:'numa parede pronta',janelam:'num muro pronto',portaf:'numa porta pronta'}[obra]} para trocar: ${custo(custoT(obra))}`:''}`;$('bDem').hidden=gv||obra=='demolir';$('bGua').hidden=gv||obra=='guardar'}
+function obraTxt(){if(obra!=obraA){obraA=obra;fant=null;gir=ultG[obra]||0}const gv=giravel(obra);$('bGira').hidden=$('bPoe').hidden=!gv;$('build').hidden=!obra;$('acts').hidden=!!obra;if(!obra)return;$('btxt').textContent=obra=='guardar'?'Toque no que quer guardar na mochila: baú, fogueira, coletor, horta, forno ou mesa. Nada se perde.':obra=='demolir'?'Toque numa construção para demolir. Você recupera metade do material.':`${OBRAS[obra].n}: ${gv?'toque no chão para escolher o lugar. A seta mostra a frente.'+(ultP=='mouse'?' Botão direito gira.':''):'toque onde quer colocar.'} ${custo(custoO(obra))}${OBRAS[obra].troca?`. Ou toque ${{janela:'numa parede pronta',janelam:'num muro pronto',portaf:'numa porta pronta'}[obra]} para trocar: ${custo(custoT(obra))}`:''}`;$('bDem').hidden=gv||obra=='demolir';$('bGua').hidden=gv||obra=='guardar'}
 
 /* ---------- laço ---------- */
 function passo(dt){
@@ -1090,6 +1090,8 @@ addEventListener('keydown',e=>{if(!playing||e.target.tagName=='TEXTAREA'||e.ctrl
   if(k.startsWith('arrow')){if(!panel){e.preventDefault();keys[k]=true}return}
   if(a){if(!panel||PAINEIS.includes(a))e.preventDefault();aperta(a,e.repeat)}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase(),a=acaoDe(k);if(k.startsWith('arrow'))keys[k]=false;else if(a)larga(a)});
+// botão direito gira o objeto antes de colocar
+addEventListener('mousedown',e=>{if(e.button==2&&playing&&!panel&&obra&&giravel(obra)){e.preventDefault();giraO()}});
 cv.onmousedown=e=>{if(!playing||panel||obra||ultP!='mouse')return;const a=acaoDe('mouse'+e.button);if(a){e.preventDefault();aperta(a)}};
 addEventListener('mouseup',e=>{const a=acaoDe('mouse'+e.button);if(a)larga(a)});
 const larguei=()=>{keys={};hold={};joy=null};addEventListener('blur',larguei);
