@@ -59,6 +59,8 @@ html.cheia,.cheia body{height:var(--tela)}.cheia body{position:relative;transfor
 #build{position:absolute;left:10px;right:10px;bottom:max(14px,var(--ab));background:var(--bone);border-radius:14px;padding:10px;pointer-events:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #build p{margin:0;flex:1 1 160px;font-size:14px}
 @media(max-width:520px){#build p{flex-basis:100%}#build .btn{flex:1}}
+.qt{grid-column:1/-1;justify-self:end;width:min(100%,420px);display:grid;grid-template-columns:46px 34px 46px minmax(0,1fr) minmax(0,1.2fr);gap:7px;align-items:center}.qt output{text-align:center;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.qt .btn{padding:8px 4px;white-space:nowrap;min-width:0}.qt .btn[data-a$=":1"][data-a^="fq"],.qt .btn[data-a$=":-1"]{font-size:21px;line-height:1}
+@media(max-width:350px){.qt{grid-template-columns:44px 26px 44px minmax(0,1fr) minmax(0,1.2fr);gap:4px}.qt .btn{font-size:14px}}
 .fl{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.fb{height:12px;border-radius:6px;background:#34160f33;overflow:hidden}.fb i{display:block;height:100%;border-radius:6px;background:#ef6a24}
 #toast{position:fixed;z-index:9;pointer-events:none;left:50%;top:32%;transform:translateX(-50%);width:max-content;max-width:84vw;text-align:center;background:#34160fe6;color:#fff;border-radius:12px;padding:9px 16px;opacity:0;transition:opacity .2s}
 #toast.on{opacity:1}
@@ -68,6 +70,7 @@ html.cheia,.cheia body{height:var(--tela)}.cheia body{position:relative;transfor
 #veil{position:fixed;inset:0;background:#34160f99;display:flex;align-items:center;justify-content:center;padding:max(10px,var(--at)) max(10px,var(--ad)) max(10px,var(--ab)) max(10px,var(--ae))}
 #panel{background:var(--bone);border-radius:18px;width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
 #ptop{display:flex;align-items:center;justify-content:space-between;background:var(--terra);color:#fff;padding:8px 8px 8px 18px}
+#rep{padding:9px 16px 11px;background:var(--bone2)}#rep .btn{width:100%}
 #ptop h2{font-size:26px}#ptop button{width:44px;height:44px;border-radius:11px;background:#34160f55;font-size:24px;color:#fff}
 #pbody{overflow-y:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch}
 #pbody p{margin:0 0 10px}#pbody h3{font-size:20px;margin:14px 0 8px}#pbody h3:first-child{margin-top:0}
@@ -129,6 +132,6 @@ textarea{display:block;width:100%;resize:none;border:0;border-radius:10px;paddin
    <small id="cloud">Procurando seu progresso salvo…</small></div></div>
 </div>
 <div id="toast" role="status"></div><div id="leg" hidden></div>
-<div id="veil" hidden><div id="panel" role="dialog" aria-modal="true"><div id="ptop"><h2 id="ptitle"></h2><button id="pclose" aria-label="Fechar">×</button></div><div id="mst" hidden><div class="bar" id="mhp"><i style="background:#d8402a"></i><span><em style="font-style:normal">Vida</em><b></b></span></div><div class="bar" id="mfo"><i style="background:#c9801b"></i><span><em style="font-style:normal">Fome</em><b></b></span></div><div class="bar" id="mwa"><i style="background:#2c86a8"></i><span><em style="font-style:normal">Sede</em><b></b></span></div></div><div id="pbody"></div></div></div>
+<div id="veil" hidden><div id="panel" role="dialog" aria-modal="true"><div id="ptop"><h2 id="ptitle"></h2><button id="pclose" aria-label="Fechar">×</button></div><div id="rep" hidden><button class="btn" id="bRep">Reposicionar item no abrigo</button></div><div id="mst" hidden><div class="bar" id="mhp"><i style="background:#d8402a"></i><span><em style="font-style:normal">Vida</em><b></b></span></div><div class="bar" id="mfo"><i style="background:#c9801b"></i><span><em style="font-style:normal">Fome</em><b></b></span></div><div class="bar" id="mwa"><i style="background:#2c86a8"></i><span><em style="font-style:normal">Sede</em><b></b></span></div></div><div id="pbody"></div></div></div>
 <script src="dados.js"></script><script src="historia.js"></script><script src="falas.js"></script><script src="realista.js"></script><script src="som.js"></script><script src="jogo.js"></script>
 </body></html>

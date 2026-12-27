@@ -302,7 +302,7 @@ function usar(){
   else if(a.g){const g=S.grave;g.it=g.it.filter(s=>{s.n=poe(S.bag,cap(),s.id,s.n,s.d);return s.n>0});if(!g.it.length){S.grave=null;aviso('Você recuperou suas coisas')}else aviso('Mochila cheia, ainda restam itens');save()}
   else{const s=a.s;hold.use=false;mesaS=s;
     if(ehBau(s.t))painel('bau',s);
-    else if(FOGO[s.t]){fornoS=s;painel('forno')}
+    else if(FOGO[s.t]){fornoS=s;qtR={};painel('forno')}
     else if(s.t=='recicla'){recI=-1;painel('recicla')}
     else if(s.t=='oficina')painel('oficina');
     else if(MESAS[s.t])painel('craft',s.t);
@@ -433,11 +433,11 @@ function melhoraBau(){if(bau.t!='bau'||!podeMel())return;for(const k in MELHORA)
   bau.t='baug';bau.hp=OBRAS.baug.hp;conta('b_baug');xp(3);toca('constroi');save();aviso('Baú melhorado: agora são 40 espaços');painel('bau')}
 // guarda na mochila uma construção pronta, sem perder nada do que está nela
 const movel=t=>MOVEL.includes(t);
-function guardaObra(k){const s=S.base.st[k];if(!s)return;const O=OBRAS[s.t],av=t=>{aviso(t)};if(!movel(s.t))return av(O.n+' não dá para guardar. Use Demolir.');
+function guardaObra(k,ja){const s=S.base.st[k];if(!s)return;const O=OBRAS[s.t],av=t=>{aviso(t)};if(!movel(s.t))return av(O.n+' não dá para guardar. Use Demolir.');
   if(s.it?.length)return av('Esvazie o baú antes');if(FOGO[s.t]){fornoAnda(s);if(s.f&&(s.f.L.length||prontoF(s)))return av(`Recolha tudo ${FOGO[s.t].do} antes`)}if(s.p)return av('Colha a horta antes de guardar');
   if(!ehBau(s.t)){if(horda||naHorda())return av('Espere a horda acabar para guardar');if(s.hp<O.hp-.5)return av(O.n+' danificada. Conserte antes de guardar.'.replace('danificada',/^(Forno|Coletor)/.test(O.n)?'danificado':'danificada'))}
   const agua=s.t=='coletor'?aguaC(s):0,v=structuredClone(S.bag);if(agua&&poe(S.bag,cap(),'agua',agua)||poe(S.bag,cap(),s.t,1)){S.bag=v;return av('Mochila cheia')}
-  if(agua)conta('g_agua',agua);ultG[s.t]=s.r||0;delete S.base.st[k];toca('caixa');save();av(`${O.n} na mochila${agua?', com a água que estava pronta':''}. Toque no item para colocar em outro lugar.`);return true}
+  if(agua)conta('g_agua',agua);ultG[s.t]=s.r||0;delete S.base.st[k];toca('caixa');save();if(!ja)av(`${O.n} na mochila${agua?', com a água que estava pronta':''}. Toque no item para colocar em outro lugar.`);return true}
 const ondeSt=s=>Object.keys(S.base.st).find(k=>S.base.st[k]===s);
 // quem tem a construção guardada usa ela em vez de gastar material
 const custoO=t=>movel(t)&&tem(t)?{[t]:1}:OBRAS[t].c;
@@ -527,7 +527,7 @@ const temTudo=id=>{let q=tem(id);const c=L=>{for(const s of L||[])if(s.id==id)q+
 function ganhaCerto(id,n=1){const r=poe(S.bag,cap(),id,n);if(r)S.bag.push({id,n:r});conta('g_'+id,n);texto(S.x,S.y-50,`+${n} ${ITENS[id].n}`)}
 
 // ---------- forno com tempo: L = fila de fornadas, t = início da primeira, p = o que está pronto ----------
-let fornoS=null,mesaS=null;const botaoM=()=>'<div class="stk" style="margin-top:14px"><button class="btn alt" data-a="pegaobra">Guardar na mochila para mudar de lugar</button></div>';const recF=id=>RECEITAS.find(r=>FOGO[r.st]&&r.id==id),prontoF=s=>Object.values(s.f?.p||{}).reduce((a,b)=>a+b,0);
+let fornoS=null,mesaS=null;const recF=id=>RECEITAS.find(r=>FOGO[r.st]&&r.id==id),prontoF=s=>Object.values(s.f?.p||{}).reduce((a,b)=>a+b,0);
 function fornoAnda(s){const f=s.f;if(!f?.L.length)return;while(f.L.length&&S.clock-f.t>=TEMPO_FORNO[f.L[0]]){const id=f.L.shift();f.t+=TEMPO_FORNO[id];f.p[id]=(f.p[id]||0)+(recF(id).q||1);if(!f.L.length&&Z?.id=='abrigo'){aviso(FOGO[s.t].fim);toca('cria')}}}
 const faltaF=f=>Math.max(1,Math.ceil(f.L.reduce((a,id)=>a+TEMPO_FORNO[id],0)-(S.clock-f.t)));
 // fornada atual: quanto já andou (0 a 1) e quantos segundos faltam
@@ -542,13 +542,16 @@ const marcaFo=f=>f?f.L.length+'|'+Object.values(f.p).join():'';
 function fornoAberto(dt){for(const k in S.base.st){const f=S.base.st[k].f;if(f?.L.length)f.t-=dt}const s=fornoS;if(!s?.f)return;fornoAnda(s);
   if(marcaFo(s.f)!=fornoV){if(dedo)return;const b=$('pbody'),y=b.scrollTop,q=document.activeElement?.dataset?.a;telaForno();b.scrollTop=y;if(q)b.querySelector(`[data-a="${q}"]`)?.focus({preventScroll:true});return}
   if(!s.f.L.length)return;const a=atualF(s.f),b=$('pbody').querySelector('.fb');if(!b)return;b.firstChild.style.width=(a.k*100).toFixed(1)+'%';b.setAttribute('aria-valuenow',Math.round(a.k*100));const pos=(i,t)=>{const o=$(i);if(o&&o.textContent!=t)o.textContent=t};pos('foS',tempoF(a.s));pos('foT',tempoF(faltaF(s.f)))}
-function telaForno(s){s=fornoS=s||fornoS;if(!s)return fecha();fornoAnda(s);fornoV=marcaFo(s.f);const f=s.f||{L:[],p:{}},pr=Object.keys(f.p).filter(k=>f.p[k]),F=FOGO[s.t],livre=F.max-f.L.length;
+// quantidade escolhida por receita: de 1 até o que o material e a fila permitem
+let qtR={};const maxF=(r,livre)=>Math.min(livre,...Object.keys(r.c).map(k=>Math.floor(tem(k)/r.c[k]))),qtF=(i,m)=>Math.min(m,qtR[i]||1);
+function mudaQt(i,d){const r=RECEITAS[i],s=fornoS;if(!s||!r)return;const m=maxF(r,FOGO[s.t].max-(s.f?.L.length||0));qtR[i]=d=='m'?m:clamp(qtF(i,m)+ +d,1,Math.max(1,m));const b=$('pbody'),y=b.scrollTop;telaForno();b.scrollTop=y;const o=b.querySelector(`[data-a="fq:${i}:${d}"]`);(o?.disabled?b.querySelector(`[data-a^="fun:${i}:"]`):o)?.focus({preventScroll:true})}
+function telaForno(s){if(s&&s!=fornoS)qtR={};s=fornoS=s||fornoS;if(!s)return fecha();fornoAnda(s);fornoV=marcaFo(s.f);const f=s.f||{L:[],p:{}},pr=Object.keys(f.p).filter(k=>f.p[k]),F=FOGO[s.t],livre=F.max-f.L.length;
   open('forno',OBRAS[s.t].n,`${pr.length?`<h3>Pronto</h3><div class="ing">${pr.map(k=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${ITENS[k].s}</svg>${ITENS[k].n} <b>${f.p[k]}</b></span>`).join('')}</div><div class="stk" style="margin-top:8px"><button class="btn" data-a="frec">Recolher</button></div>`:''}
   ${filaF(f,F)}
   <p style="font-weight:500">${F.ele} trabalha enquanto você faz outras coisas, mesmo longe do abrigo. Com este painel aberto, ${F.so}: fome, sede e infectados esperam.</p>
-  ${RECEITAS.map((r,i)=>{if(r.st!=s.t)return'';const n5=Object.keys(r.c).every(k=>tem(k)>=r.c[k]*5);return`<div class="row"><div class="ic"><svg viewBox="0 0 24 24">${ITENS[r.id].s}</svg></div><div>${ITENS[r.id].n}${r.q?` (${r.q})`:''}<small>${s.t=='fogueira'?r.d+' ':''}${TEMPO_FORNO[r.id]} segundos</small>${custoI(r.c)}</div><span class="b2"><button class="btn" data-a="fun:${i}:1" ${pode(r.c)&&livre?'':'disabled'}>${F.verbo}</button><button class="btn alt" data-a="fun:${i}:5" ${n5&&livre>4?'':'disabled'}>${F.verbo} 5</button></span></div>`}).join('')}${botaoM()}`)}
+  ${RECEITAS.map((r,i)=>{if(r.st!=s.t)return'';const m=maxF(r,livre),n=qtF(i,m),v=Math.max(1,n),N=ITENS[r.id].n,c={};for(const k in r.c)c[k]=r.c[k]*v;return`<div class="row"><div class="ic"><svg viewBox="0 0 24 24">${ITENS[r.id].s}</svg></div><div style="grid-column:2/-1">${N}${r.q?` (${r.q*v})`:''}<small>${s.t=='fogueira'?r.d+' ':''}${TEMPO_FORNO[r.id]} segundos${v>1?` cada, ${tempoF(TEMPO_FORNO[r.id]*v)} no total`:''}</small>${custoI(c)}</div><div class="qt"><button class="btn alt" data-a="fq:${i}:-1" aria-label="Diminuir ${N}" ${n>1?'':'disabled'}>−</button><output aria-live="polite">${n}</output><button class="btn alt" data-a="fq:${i}:1" aria-label="Aumentar ${N}" ${n<m?'':'disabled'}>+</button><button class="btn alt" data-a="fq:${i}:m" ${n<m?'':'disabled'}>Máximo</button><button class="btn" data-a="fun:${i}:${n}" ${n?'':'disabled'}>${F.verbo}</button></div></div>`}).join('')}`)}
 function funde(i,n){const r=RECEITAS[i],s=fornoS;if(!s||r?.st!=s.t||!Object.values(S.base.st).includes(s))return;fornoAnda(s);const f=s.f=s.f||{t:0,L:[],p:{}};let q=0;
-  for(;n>0&&pode(r.c)&&f.L.length<FOGO[s.t].max;n--){for(const k in r.c)tira(k,r.c[k]);if(!f.L.length)f.t=S.clock;f.L.push(r.id);q++}if(q)aviso(`${ITENS[r.id].n}${q>1?` (${q})`:''} ${FOGO[s.t].no}`);toca('cria');save();telaForno()}
+  for(;n>0&&pode(r.c)&&f.L.length<FOGO[s.t].max;n--){for(const k in r.c)tira(k,r.c[k]);if(!f.L.length)f.t=S.clock;f.L.push(r.id);q++}qtR={};if(q)aviso(`${ITENS[r.id].n}${q>1?` (${q})`:''} ${FOGO[s.t].no}`);toca('cria');save();telaForno()}
 function recolheF(){const s=fornoS,p=s?.f?.p;if(!p)return;let cheio=false;for(const k in p){const g=p[k]-poe(S.bag,cap(),k,p[k]);if(!g){cheio=true;continue}if((p[k]-=g)>0)cheio=true;else delete p[k];const n=Math.ceil(g/(recF(k)?.q||1));conta('c_'+k,n);if(k=='carvao')conta('g_carvao',g);xp(6*n)}
   toca('pega');if(cheio)aviso(`Mochila cheia. O resto fica ${FOGO[s.t].no}.`);save();telaForno()}
 
@@ -556,7 +559,7 @@ function recolheF(){const s=fornoS,p=s?.f?.p;if(!p)return;let cheio=false;for(co
 let recI=-1;const recDe=id=>RECEITAS.find(r=>r.id==id);
 const daRec=s=>{const I=ITENS[s.id];return!!((I.dur||I.arm||I.bag)&&recDe(s.id))};
 function sobraRec(s){const r=recDe(s.id),I=ITENS[s.id],f=.5*(I.dur?.4+.6*Math.min(1,(s.d??I.dur)/I.dur):1),o={};let m=null;for(const k in r.c){const q=Math.floor(r.c[k]*f/(r.q||1));if(q)o[k]=q;if(!m||r.c[k]>r.c[m])m=k}if(!Object.keys(o).length&&r.c[m]>1)o[m]=1;return o}
-function telaRec(){const L=S.bag.map((s,i)=>[s,i]).filter(([s])=>daRec(s));open('recicla','Mesa de reciclagem',`<p style="font-weight:500">Desmonte o que está na mochila e recupere até metade do material. Quanto mais gasta a arma, menos ela devolve. O que você está usando não aparece aqui.</p>${L.length?L.map(([s,i])=>{const I=ITENS[s.id],o=sobraRec(s);return`<div class="row"><div class="ic"><svg viewBox="0 0 24 24">${I.s}</svg></div><div>${I.n}<small>${I.dur?`${Math.round(s.d/I.dur*100)}% de uso restante. `:''}Devolve:</small><div class="ing">${Object.keys(o).map(k=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${ITENS[k].s}</svg>${ITENS[k].n} <b>${o[k]}</b></span>`).join('')||'<span>Nada</span>'}</div></div><button class="btn ${recI==i?'red':''}" data-a="rec:${i}">${recI==i?'Confirmar':'Desmontar'}</button></div>`}).join(''):'<p style="font-weight:500">Nenhuma arma, ferramenta ou traje na mochila.</p>'}${botaoM()}`)}
+function telaRec(){const L=S.bag.map((s,i)=>[s,i]).filter(([s])=>daRec(s));open('recicla','Mesa de reciclagem',`<p style="font-weight:500">Desmonte o que está na mochila e recupere até metade do material. Quanto mais gasta a arma, menos ela devolve. O que você está usando não aparece aqui.</p>${L.length?L.map(([s,i])=>{const I=ITENS[s.id],o=sobraRec(s);return`<div class="row"><div class="ic"><svg viewBox="0 0 24 24">${I.s}</svg></div><div>${I.n}<small>${I.dur?`${Math.round(s.d/I.dur*100)}% de uso restante. `:''}Devolve:</small><div class="ing">${Object.keys(o).map(k=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${ITENS[k].s}</svg>${ITENS[k].n} <b>${o[k]}</b></span>`).join('')||'<span>Nada</span>'}</div></div><button class="btn ${recI==i?'red':''}" data-a="rec:${i}">${recI==i?'Confirmar':'Desmontar'}</button></div>`}).join(''):'<p style="font-weight:500">Nenhuma arma, ferramenta ou traje na mochila.</p>'}`)}
 function recicla(i){const s=S.bag[i];if(!s||!daRec(s))return;if(recI!=i){recI=i;return telaRec()}recI=-1;const o=sobraRec(s),v=structuredClone(S.bag);S.bag.splice(i,1);for(const k in o)if(poe(S.bag,cap(),k,o[k])){S.bag=v;aviso('Mochila cheia');return telaRec()}conta('reciclou');toca('quebra');aviso('Desmontado: '+ITENS[s.id].n);save();telaRec()}
 
 // ---------- oficina e moto ----------
@@ -567,7 +570,7 @@ function telaOficina(){const ab=S.ct.abriu_moto,L=ab?S.ct.moto?`<h3>Moto pronta<
    :`<h3>Moto: ${S.ct.mi_total||0} de ${MOTO_T} peças</h3>${motoSVG()}${Object.keys(MOTO).map(k=>{const M=MOTO[k],I=ITENS['pm_'+k],n=instal(k),ok=n>=M.q,t=tem('pm_'+k);let b=ok?'<b>Instalada</b>':t?`<button class="btn" data-a="mi:${k}">Instalar</button>`:'<span></span>',c='';if(k=='chassi'&&!ok&&!t){const r=recDe('pm_chassi');c=custoI(r.c);b=`<button class="btn" data-a="mchassi" ${pode(r.c)?'':'disabled'}>Criar</button>`}
      const g=!ok&&!t&&temTudo('pm_'+k)?' Você tem uma guardada num baú.':'';return`<div class="row"><div class="ic"><svg viewBox="0 0 24 24">${I.s}</svg></div><div>${I.n}${M.q>1?` (${n}/${M.q})`:''}<small>${ok?'No lugar.':M.d+g}</small>${c}</div>${b}</div>`}).join('')}`
    :tem('planta_moto')?`<p>Você tem a <b>planta da moto</b> na mochila. Estenda o papel na bancada para ver o que falta.</p><div class="stk"><button class="btn" data-a="mabre">Abrir a planta</button></div>`
-   :`<p style="font-weight:500">A bancada está pronta, mas falta uma planta para saber o que montar.${temTudo('planta_moto')?' Você tem uma guardada num baú.':' Os infectados mais fortes costumam guardar o que um dia protegeram.'}</p>`;open('oficina','Oficina',L+botaoM())}
+   :`<p style="font-weight:500">A bancada está pronta, mas falta uma planta para saber o que montar.${temTudo('planta_moto')?' Você tem uma guardada num baú.':' Os infectados mais fortes costumam guardar o que um dia protegeram.'}</p>`;open('oficina','Oficina',L)}
 function abrePlanta(){if(!tem('planta_moto'))return;tira('planta_moto',1);conta('abriu_moto');toca('missao');save();telaOficina()}
 function criaChassi(){const r=recDe('pm_chassi');if(!pode(r.c)||instal('chassi')||temTudo('pm_chassi'))return;for(const k in r.c)tira(k,r.c[k]);ganhaCerto('pm_chassi');xp(40);toca('cria');save();telaOficina()}
 function instala(k){if(!MOTO[k]||!tem('pm_'+k)||instal(k)>=MOTO[k].q)return;tira('pm_'+k,1);conta('mi_'+k);if((S.ct.mi_total||0)+1>=MOTO_T)conta('moto');conta('mi_total');xp(30);toca('cria');if(S.ct.moto){aviso('A moto está pronta!');toca('missao')}save();telaOficina()}
@@ -917,7 +920,10 @@ function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.05,(t-last)/
 
 /* ---------- painéis ---------- */
 let sel=null,bau=null,estacao=null;
-function open(p,t,h){if(p!='reg'&&p!='fim'&&!/^(bag|craft|build|map|menu)$/.test(p))window.SOM?.calaFala();if(p!=panel){capt=null;tecAv=''}panel=p;hold={};joy=null;keys={};$('ptitle').textContent=t;$('pbody').innerHTML=h;$('veil').hidden=false;$('mst').hidden=p!='bag';if(p=='bag')hud();$('pclose').hidden=p=='sync'||p=='janela'}
+// construção do painel aberto, para o botão fixo no topo
+const pecaP=p=>p=='bau'?bau:p=='horta'?hortaS:p=='forno'?fornoS:p=='recicla'||p=='oficina'||p=='craft'&&estacao?mesaS:null;
+function reposiciona(){const s=pecaP(panel),k=s&&ondeSt(s);if(!k||!guardaObra(k,1))return;fecha();obra=s.t;obraTxt()}
+function open(p,t,h){if(p!='reg'&&p!='fim'&&!/^(bag|craft|build|map|menu)$/.test(p))window.SOM?.calaFala();if(p!=panel){capt=null;tecAv=''}panel=p;hold={};joy=null;keys={};$('ptitle').textContent=t;$('pbody').innerHTML=h;$('veil').hidden=false;$('mst').hidden=p!='bag';$('rep').hidden=!pecaP(p);if(p=='bag')hud();$('pclose').hidden=p=='sync'||p=='janela'}
 function fecha(){if(panel=='sync'||panel=='janela')return;if((panel=='reg'||panel=='fim')&&!segue)window.SOM?.calaFala();segue=false;capt=null;panel=null;sel=null;$('veil').hidden=true;hud();save()}
 const slot=(s,i,l)=>s?`<button class="slot ${sel&&sel[0]==l&&sel[1]==i?'sel':''}" data-s="${l}:${i}" aria-label="${ITENS[s.id].n}, ${s.n}"><svg viewBox="0 0 24 24">${ITENS[s.id].s}</svg>${ITENS[s.id].dur?`<u><i style="width:${s.d/ITENS[s.id].dur*100}%"></i></u>`:s.n>1?`<b>${s.n}</b>`:''}</button>`:'<div class="slot"></div>';
 const grade=(L,m,l)=>`<div class="grid">${Array.from({length:Math.max(m,L.length)},(_,i)=>slot(L[i],i,l)).join('')}</div>`;
@@ -962,7 +968,7 @@ function painel(p,x){
   }else if(p=='usos'){
     const L=usos(usoId);open(p,ITENS[usoId].n+' serve para',`<p style="font-weight:500">Você tem ${tem(usoId)} na mochila. Em vermelho, o material que falta.</p>${L.map(linhaUso).join('')}<div class="stk"><button class="btn alt" data-a="p:bag">Voltar à mochila</button></div>`);
   }else if(p=='craft'){
-    estacao=x||null;open(p,estacao?OBRAS[estacao].n:'Criar',RECEITAS.map((r,i)=>[r,i]).filter(([r])=>!r.tj).sort((a,b)=>(a[0].l>S.lvl)-(b[0].l>S.lvl)||a[0].l-b[0].l).concat(RECEITAS.map((r,i)=>[r,i]).filter(([r])=>r.tj)).map(([r,i])=>(r.st||null)==estacao?(r.id.endsWith('_cab')?`<h3 class="tj">${TRAJES[r.tj].n}<small>Completo reduz ${Math.round(TRAJES[r.tj].arm*100)}% do dano</small></h3>`:'')+linha(ITENS[r.id].s,ITENS[r.id].n+(r.q?` (${r.q})`:''),r.d,r.c,r.l,'c'+i,'Criar'):'').join('')+(estacao?botaoM():'<p style="margin-top:12px;font-weight:500">O resto se faz em lugares próprios, que você coloca em Construir. Comida e couro curtido: fogueira. Carvão, barras e ferragem: forno. Arco, facão e ferramentas de ferro: mesa de marcenaria. Trajes e mochilas: mesa de costura. Kit médico: mesa médica. Armas de fogo e munição: bancada de armas.</p>'));
+    estacao=x||null;open(p,estacao?OBRAS[estacao].n:'Criar',RECEITAS.map((r,i)=>[r,i]).filter(([r])=>!r.tj).sort((a,b)=>(a[0].l>S.lvl)-(b[0].l>S.lvl)||a[0].l-b[0].l).concat(RECEITAS.map((r,i)=>[r,i]).filter(([r])=>r.tj)).map(([r,i])=>(r.st||null)==estacao?(r.id.endsWith('_cab')?`<h3 class="tj">${TRAJES[r.tj].n}<small>Completo reduz ${Math.round(TRAJES[r.tj].arm*100)}% do dano</small></h3>`:'')+linha(ITENS[r.id].s,ITENS[r.id].n+(r.q?` (${r.q})`:''),r.d,r.c,r.l,'c'+i,'Criar'):'').join('')+(estacao?'':'<p style="margin-top:12px;font-weight:500">O resto se faz em lugares próprios, que você coloca em Construir. Comida e couro curtido: fogueira. Carvão, barras e ferragem: forno. Arco, facão e ferramentas de ferro: mesa de marcenaria. Trajes e mochilas: mesa de costura. Kit médico: mesa médica. Armas de fogo e munição: bancada de armas.</p>'));
   }else if(p=='build'){
     if(Z.id!='abrigo')return aviso('Só dá para construir no abrigo');
     const nG=gastas().length;open(p,'Construir',(nG?`<div class="stk" style="margin:0 0 10px"><button class="btn" data-a="p:conserto">Consertar abrigo (${nG})</button></div>`:'')+Object.keys(OBRAS).map(k=>linha(OBRAS[k].s,OBRAS[k].n,OBRAS[k].d,custoO(k),custoO(k)[k]?1:OBRAS[k].l,'o'+k,'Colocar')).join('')+'<div class="stk"><button class="btn alt" data-a="oguardar">Mudar de lugar</button><button class="btn red" data-a="odemolir">Demolir</button></div>');
@@ -985,7 +991,7 @@ function painel(p,x){
   }else if(p=='horta'){
     hortaS=x||hortaS;open(p,'O que plantar?',`<p style="font-weight:500">A colheita devolve pelo menos 1 semente.</p>${Object.keys(PLANTAS).map(k=>{const q=PLANTAS[k],n=tem(k);return`<div class="row"><div class="ic"><svg viewBox="0 0 24 24">${ITENS[q.g].s}</svg></div><div>${ITENS[q.g].n} (${q.q})<small>${q.t/60} minutos. ${n?'':'Onde achar a semente: '+q.o+'.'}</small><div class="ing"><span class="${n?'':'no'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ITENS[k].s}</svg>${ITENS[k].n} <b>${n}/1</b></span></div></div><button class="btn" data-a="semear:${k}" ${n?'':'disabled'}>Plantar</button></div>`}).join('')}`);
   }else if(p=='bau'){
-    bau=x||bau;open(p,principal(bau.it)?OBRAS[bau.t].n+': '+ITENS[principal(bau.it)].n.toLowerCase():OBRAS[bau.t].n,`<div class="tit"><h3>No baú</h3><button class="org" data-a="organiza" aria-label="Organizar o baú" title="Organizar o baú" ${bau.it.length>1?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11M3 12h8M3 18h5M18 5v13M14.500 14.500L18 18l3.500-3.500"/></svg></button></div>${grade(bau.it,capB(bau),'c')}${bau.it.length?'<p style="margin:8px 0 12px;font-weight:500">Para mudar o baú de lugar, tire tudo de dentro dele.</p>':'<div class="stk" style="margin:10px 0 14px"><button class="btn" data-a="pegabau">Guardar baú na mochila</button></div>'}<div class="tit" style="margin-top:14px"><h3>Na mochila</h3>${botaoG()}</div>${grade(S.bag,cap(),'b')}<p style="margin-top:12px;font-weight:500">Toque num item para passar de um lado para o outro.</p>${bau.t=='bau'?melhoraUI():''}`);
+    bau=x||bau;open(p,principal(bau.it)?OBRAS[bau.t].n+': '+ITENS[principal(bau.it)].n.toLowerCase():OBRAS[bau.t].n,`<div class="tit"><h3>No baú</h3><button class="org" data-a="organiza" aria-label="Organizar o baú" title="Organizar o baú" ${bau.it.length>1?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11M3 12h8M3 18h5M18 5v13M14.500 14.500L18 18l3.500-3.500"/></svg></button></div>${grade(bau.it,capB(bau),'c')}${bau.it.length?'<p style="margin:8px 0 12px;font-weight:500">Para reposicionar o baú, tire tudo de dentro dele.</p>':''}<div class="tit" style="margin-top:14px"><h3>Na mochila</h3>${botaoG()}</div>${grade(S.bag,cap(),'b')}<p style="margin-top:12px;font-weight:500">Toque num item para passar de um lado para o outro.</p>${bau.t=='bau'?melhoraUI():''}`);
   }else if(p=='menu'){
     open(p,'Menu',`<p id="mstat"></p><div class="stk"><button class="btn" data-a="salvar">Salvar agora</button><button class="btn alt" data-a="som">Som: ${S.mudo?'desligado':'ligado'}</button>${em3()?'<button class="btn alt" data-a="p:rosto">Trocar o rosto</button>':''}<button class="btn alt" data-a="p:jogos">Meus jogos</button></div>
     ${ajustes()}`);$('mstat').textContent=stTxt;st3();
@@ -998,13 +1004,13 @@ function painel(p,x){
   }
   if(same)$('pbody').scrollTop=top;
 }
-$('pbody').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
+$('bRep').onclick=reposiciona;$('pbody').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a;
   if(b.dataset.s){let[l,i]=b.dataset.s.split(':');if(l!='q')i=+i;
     if(panel=='bau'){const de=l=='c'?bau.it:S.bag,pa=l=='c'?S.bag:bau.it,s=de[i],r=poe(pa,l=='c'?cap():capB(bau),s.id,s.n,s.d);if(r==s.n)aviso('Sem espaço');if(r)s.n=r;else de.splice(i,1);toca('pega');return painel('bau')}
     sel=sel&&sel[0]==l&&sel[1]===i?null:[l,i];return painel('bag')}
   if(!a)return;
   if(a.startsWith('p:')){sel=null;if(a=='p:build'&&Z.id!='abrigo')return aviso('Volte ao abrigo pelo mapa para construir');return painel(a.slice(2))}
-  if(a=='ouve')return ouve();if(a=='anda'){segue=true;return fecha()}if(a.startsWith('reg:'))return leReg(a.slice(4));if(a.startsWith('fun:')){const q=a.split(':');return funde(+q[1],+q[2])}if(a=='frec')return recolheF();if(a.startsWith('rec:'))return recicla(+a.slice(4));if(a=='mabre')return abrePlanta();if(a=='mchassi')return criaChassi();if(a.startsWith('mi:'))return instala(a.slice(3));
+  if(a=='ouve')return ouve();if(a=='anda'){segue=true;return fecha()}if(a.startsWith('reg:'))return leReg(a.slice(4));if(a.startsWith('fq:')){const q=a.split(':');return mudaQt(+q[1],q[2])}if(a.startsWith('fun:')){const q=a.split(':');return funde(+q[1],+q[2])}if(a=='frec')return recolheF();if(a.startsWith('rec:'))return recicla(+a.slice(4));if(a=='mabre')return abrePlanta();if(a=='mchassi')return criaChassi();if(a.startsWith('mi:'))return instala(a.slice(3));
   if(a=='kpadrao'){TEC=structuredClone(PADRAO);salvaT();tecAv='Teclas de volta ao padrão.';return painel(panel)}
   if(a.startsWith('k:')){const[,q,i]=a.split(':');capt=[q,+i];tecAv='';return painel(panel)}
   if(a=='usar'){const s=S.bag[sel[1]],I=ITENS[s.id];usa(sel[1]);if(!(I.food||I.water||I.heal)||S.bag[sel[1]]!==s)sel=null;painel('bag')}// comida, água e curativo seguem selecionados até acabar a pilha
@@ -1017,8 +1023,7 @@ $('pbody').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)re
   else if(/^troca\d$/.test(a))troca2(+a[5]);
   else if(a=='organiza'){organiza(bau.it);toca('caixa');save();painel('bau')}
   else if(a=='melhorabau')melhoraBau();
-  else if(a=='pegabau'||a=='pegaobra'){const k=ondeSt(a=='pegabau'?bau:mesaS);if(k&&guardaObra(k))fecha()}
-  else if(a=='porbau'){if(Z.id!='abrigo')return aviso('Volte ao abrigo para colocar o baú');obra=S.bag[sel[1]].id;fecha();obraTxt()}
+  else if(a=='porbau'){if(Z.id!='abrigo')return aviso('Volte ao abrigo para colocar');obra=S.bag[sel[1]].id;fecha();obraTxt()}
   else if(a=='sec'){usa(sel[1],'w2');sel=null;painel('bag')}
   else if(a=='namao'){[S.eq.w,S.eq.w2]=[S.eq.w2,S.eq.w||null];sel=null;toca('faca');painel('bag')}
   else if(a=='usos'){usoId=(sel[0]=='q'?S.eq[sel[1]]:S.bag[sel[1]]).id;painel('usos')}
