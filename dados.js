@@ -89,7 +89,7 @@ const DICAS=[
  [['Junte 5 madeiras e 3 pedras.','No abrigo, abra Construir e escolha a fogueira.','Toque no chão, perto de você, para colocar.'],'build','Abrir Construir'],
  [['Coma e beba antes de sair.','Leve a lança equipada e uma ou duas bandagens.','Abra o Mapa e viaje para a Mata do Ipê.'],'map','Abrir Mapa'],
  [['O javali só ataca se você bater primeiro.','Equipe a lança, chegue perto e segure Atacar.','Se a vida cair muito, toque na barra de vida para usar bandagem.']],
- [['Leve carne crua e 1 madeira.','No abrigo, fique ao lado da fogueira e toque em Cozinhar.']],
+ [['Leve carne crua e 1 madeira.','No abrigo, fique ao lado da fogueira e toque em Cozinhar.','Espere alguns segundos e toque em Recolher.']],
  [['Cada parede custa 3 madeiras.','Feche um quadrado em volta das suas coisas e deixe um espaço para a porta.','Os infectados não abrem portas, mas quebram paredes com o tempo.'],'build','Abrir Construir'],
  [['Junte 8 madeiras e construa o baú dentro do abrigo.','O que está no baú não se perde quando você cai.'],'build','Abrir Construir'],
  [['Junte 6 madeiras e 6 fibras.','Ele enche 1 água por minuto, até 4. Volte sempre para buscar.'],'build','Abrir Construir'],
@@ -226,7 +226,7 @@ const ACHA_SEM={arbusto:{'':[['semente',.35],['sem_pequi',.18]],mata:[['sem_mora
 MISSOES.push(['Cace 3 galinhas ou perus','k_ave',3],['Plante e colha cenouras na horta','h_sem_cenoura',1],['Cozinhe um ensopado','c_ensopado',1]);
 DICAS.push([['Elas ficam na Mata do Ipê e em volta do abrigo.','Fogem quando você chega perto, mas cansam logo. Corra atrás ou use o arco.','Dão carne e penas, que servem para fazer flechas.']],
  [['A semente de cenoura sai do capim e das caixas da Mata e da Pedreira.','Fique ao lado da horta, toque em Plantar e escolha a semente.','Fica pronta em 3 minutos e devolve pelo menos 1 semente.'],'build','Abrir Construir'],
- [['Junte 2 cenouras, 1 carne crua, 1 água limpa e 1 madeira.','Fique ao lado da fogueira e toque em Cozinhar.']]);
+ [['Junte 2 cenouras, 1 carne crua, 1 água limpa e 1 madeira.','Fique ao lado da fogueira e toque em Cozinhar.','Espere alguns segundos e toque em Recolher.']]);
 
 // ---------- Eventos surpresa e pedidos do rádio ----------
 COISAS.queda={n:'Abrir',hp:1,r:24,xp:0};

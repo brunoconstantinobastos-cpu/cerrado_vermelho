@@ -22,8 +22,11 @@ RECEITAS.push({id:'bandagem',q:3,c:{pano:3,fibra:3},l:5,st:'medica',d:ITENS.band
  OBRAS.radio.c={circuito:6,ferro:10,sucata:15};OBRAS.muro.c={pedra:7};OBRAS.janelam.c={pedra:7,ferro:1};OBRAS.portaf.c={madeira:5,ferro:3};
  // peças prontas caem menos, para a mesa de costura valer a pena
  for(const T of[QUEDA_TRAJE.soldado,QUEDA_TRAJE.gigante,...Object.values(LOOT_TRAJE)])for(const q of T)if(q)q[1]*=.55}
-// segundos de forno por fornada
-const TEMPO_FORNO={carvao:8,ferro:10,ferragem:10,aco:20},MAX_FORNO=20;
+// segundos de preparo por vez, no forno e na fogueira
+const TEMPO_FORNO={carvao:8,ferro:10,ferragem:10,aco:20,carne:8,ave:8,courot:12,ensopado:15};
+// lugares que trabalham com fila: quanto cabe e como cada um fala
+const FOGO={forno:{max:20,do:'do forno',no:'no forno',livre:'O forno está livre.',fim:'O forno terminou. Recolha o que está pronto.',verbo:'Fundir',ele:'Ele',so:'só o forno continua'},
+ fogueira:{max:10,do:'da fogueira',no:'na fogueira',livre:'A fogueira está livre.',fim:'A fogueira terminou. Recolha o que está pronto.',verbo:'Preparar',ele:'Ela',so:'só a fogueira continua'}};
 
 // ---------- Moto ----------
 Object.assign(ITENS,{

@@ -87,7 +87,7 @@ function confere(o){const nova='Este código veio de uma versão diferente do jo
   const s=novo(0),b=o.base;for(const k of['clock','lvl','xp','hp','food','water','x','y','seed','m','hordaDia','rosto','nz','mv'])if(Number.isFinite(o[k]))s[k]=o[k];s.lvl=Math.max(1,Math.floor(s.lvl));s.m=Math.max(0,Math.floor(s.m));for(const k of['mudo','real'])s[k]=!!o[k];for(const k of['dev1','vh'])if(o[k])s[k]=1;else delete s[k];
   s.gid=/^g\w{1,12}$/.test(o.gid)?o.gid:'g1';if(!Number.isFinite(o.mv))delete s.mv;if(Array.isArray(o.hi))s.hi=o.hi.filter(i=>HIST.some(h=>h.id===i));
   s.bag=lista(o.bag);for(const k of['w','w2','bag',...Object.keys(PECAS)])if(o.eq?.[k])s.eq[k]=it(o.eq[k]);exige(tem(REGIOES,o.zona));s.zona=o.zona;s.gone=mapa(o.gone,/^\d+$/,num);s.ct=mapa(o.ct,/^\w+$/,num);
-  s.base={seed:num(b.seed,1),gone:mapa(b.gone,/^\d+$/,num),fl:mapa(b.fl,/^\d+,\d+$/,()=>1),st:mapa(b.st,/^\d+,\d+$/,q=>{exige(q&&tem(OBRAS,q.t));const r={t:q.t,hp:num(q.hp,1),c:num(q.c)};if([1,2,3].includes(q.r))r.r=q.r;if(ehBau(q.t))r.it=lista(q.it);if(q.t=='horta'){if(q.p)exige(tem(PLANTAS,q.p));r.p=q.p||null}if(q.t=='forno'&&q.f)r.f={t:num(q.f.t),L:(Array.isArray(q.f.L)?q.f.L:[]).filter(i=>tem(TEMPO_FORNO,i)).slice(0,MAX_FORNO),p:Object.fromEntries(Object.entries(q.f.p||{}).filter(([i,n])=>tem(TEMPO_FORNO,i)&&n>0))};return r})};if(b.cai)s.base.cai=mapa(b.cai,/^\d+,\d+$/,t=>{exige(tem(OBRAS,t));return t});if(b.cr)s.base.cr=mapa(b.cr,/^\d+,\d+$/,num);
+  s.base={seed:num(b.seed,1),gone:mapa(b.gone,/^\d+$/,num),fl:mapa(b.fl,/^\d+,\d+$/,()=>1),st:mapa(b.st,/^\d+,\d+$/,q=>{exige(q&&tem(OBRAS,q.t));const r={t:q.t,hp:num(q.hp,1),c:num(q.c)};if([1,2,3].includes(q.r))r.r=q.r;if(ehBau(q.t))r.it=lista(q.it);if(q.t=='horta'){if(q.p)exige(tem(PLANTAS,q.p));r.p=q.p||null}if(FOGO[q.t]&&q.f)r.f={t:num(q.f.t),L:(Array.isArray(q.f.L)?q.f.L:[]).filter(i=>tem(TEMPO_FORNO,i)).slice(0,FOGO[q.t].max),p:Object.fromEntries(Object.entries(q.f.p||{}).filter(([i,n])=>tem(TEMPO_FORNO,i)&&n>0))};return r})};if(b.cai)s.base.cai=mapa(b.cai,/^\d+,\d+$/,t=>{exige(tem(OBRAS,t));return t});if(b.cr)s.base.cr=mapa(b.cr,/^\d+,\d+$/,num);
   if(o.grave&&tem(REGIOES,o.grave.z))s.grave={z:o.grave.z,...(o.grave.nv>1?{nv:num(o.grave.nv,1)}:{}),x:num(o.grave.x),y:num(o.grave.y),it:lista(o.grave.it)};
   // eventos e pedidos
   for(const k of['evP','pedD'])if(Number.isFinite(o[k]))s[k]=o[k];if(tem(EVENTOS,o.evU))s.evU=o.evU;if(Array.isArray(o.pedU))s.pedU=o.pedU.filter(Number.isInteger).slice(0,3);if(Array.isArray(o.pac))s.pac=lista(o.pac);
@@ -302,10 +302,10 @@ function usar(){
   else if(a.g){const g=S.grave;g.it=g.it.filter(s=>{s.n=poe(S.bag,cap(),s.id,s.n,s.d);return s.n>0});if(!g.it.length){S.grave=null;aviso('Você recuperou suas coisas')}else aviso('Mochila cheia, ainda restam itens');save()}
   else{const s=a.s;hold.use=false;mesaS=s;
     if(ehBau(s.t))painel('bau',s);
-    else if(s.t=='forno'){fornoS=s;painel('forno')}
+    else if(FOGO[s.t]){fornoS=s;painel('forno')}
     else if(s.t=='recicla'){recI=-1;painel('recicla')}
     else if(s.t=='oficina')painel('oficina');
-    else if(s.t=='fogueira'||MESAS[s.t])painel('craft',s.t);
+    else if(MESAS[s.t])painel('craft',s.t);
     else if(s.t=='coletor'){const q=aguaC(s);if(!q)return aviso('Ainda está juntando água');const g=ganha('agua',q);if(g)s.c=q-g?S.clock-(q-g)*60:S.clock}
     else if(s.t=='horta'){const p=PLANTAS[s.p];if(!p)return painel('horta',s);if(faseH(s,S.clock)<1)return aviso(`${ITENS[p.g].n}: colheita em ${Math.ceil(p.t-S.clock+s.c)} s`);if(ganha(p.g,p.q)){ganha(s.p,1+(rnd()<.4?1:0));conta('h_'+s.p);conta('horta');s.p=null;xp(5);toca('folhas');save()}}
     else if(s.t=='radio'){if(S.ct.vitoria)return painel('pedidos');if(horda)return aviso('Resista à horda!');horda=2;solta(16,true);nasceBorda('gigante');aviso('O rádio chiou alto. A horda está vindo!');shake=.6;toca('radio');toca('horda',{at:.8})}}
@@ -434,7 +434,7 @@ function melhoraBau(){if(bau.t!='bau'||!podeMel())return;for(const k in MELHORA)
 // guarda na mochila uma construção pronta, sem perder nada do que está nela
 const movel=t=>MOVEL.includes(t);
 function guardaObra(k){const s=S.base.st[k];if(!s)return;const O=OBRAS[s.t],av=t=>{aviso(t)};if(!movel(s.t))return av(O.n+' não dá para guardar. Use Demolir.');
-  if(s.it?.length)return av('Esvazie o baú antes');if(s.t=='forno'){fornoAnda(s);if(s.f&&(s.f.L.length||prontoF(s)))return av('Recolha tudo do forno antes')}if(s.p)return av('Colha a horta antes de guardar');
+  if(s.it?.length)return av('Esvazie o baú antes');if(FOGO[s.t]){fornoAnda(s);if(s.f&&(s.f.L.length||prontoF(s)))return av(`Recolha tudo ${FOGO[s.t].do} antes`)}if(s.p)return av('Colha a horta antes de guardar');
   if(!ehBau(s.t)){if(horda||naHorda())return av('Espere a horda acabar para guardar');if(s.hp<O.hp-.5)return av(O.n+' danificada. Conserte antes de guardar.'.replace('danificada',/^(Forno|Coletor)/.test(O.n)?'danificado':'danificada'))}
   const agua=s.t=='coletor'?aguaC(s):0,v=structuredClone(S.bag);if(agua&&poe(S.bag,cap(),'agua',agua)||poe(S.bag,cap(),s.t,1)){S.bag=v;return av('Mochila cheia')}
   if(agua)conta('g_agua',agua);ultG[s.t]=s.r||0;delete S.base.st[k];toca('caixa');save();av(`${O.n} na mochila${agua?', com a água que estava pronta':''}. Toque no item para colocar em outro lugar.`);return true}
@@ -462,7 +462,7 @@ function marcaF(g,P,f){const q=(a,b)=>P(f.x*C+24+a,f.y*C+24+b),c=f.ok?'#8fd04a':
 function constroi(cx,cy){
   const k=key(cx,cy),B=S.base;if(hyp(cx*C+24-S.x,cy*C+24-S.y)>C*6)return aviso('Longe demais. Chegue mais perto.');
   if(obra=='guardar'){guardaObra(k);return obraTxt()}
-  if(obra=='demolir'){const s=B.st[k],t=s?s.t:B.fl[k]?'piso':null;if(!t)return;if(s?.it?.length)return aviso('Esvazie o baú antes');if(s?.f&&(s.f.L.length||prontoF(s)))return aviso('Recolha tudo do forno antes');s?delete B.st[k]:delete B.fl[k];for(const c in OBRAS[t].c){const q=OBRAS[t].c[c]>>1;if(q)poe(S.bag,cap(),c,q)}toca('quebra');return obraTxt()}
+  if(obra=='demolir'){const s=B.st[k],t=s?s.t:B.fl[k]?'piso':null;if(!t)return;if(s?.it?.length)return aviso('Esvazie o baú antes');if(s?.f&&(s.f.L.length||prontoF(s)))return aviso(`Recolha tudo ${FOGO[s.t].do} antes`);s?delete B.st[k]:delete B.fl[k];for(const c in OBRAS[t].c){const q=OBRAS[t].c[c]>>1;if(q)poe(S.bag,cap(),c,q)}toca('quebra');return obraTxt()}
   const O=OBRAS[obra],v=B.st[k];
   if(O.troca&&v?.t==O.troca){const c=custoT(obra);if(!pode(c))return aviso('Falta material');for(const i in c)tira(i,c[i]);v.hp=Math.max(1,Math.round(O.hp*v.hp/OBRAS[v.t].hp));v.t=obra;toca(obra=='janelam'?'pedra_obra':'constroi');lasca(cx*C+24,cy*C+30,'#dda566');save();return obraTxt()}
   {const m=impede(obra,cx,cy);if(m)return aviso(m)}
@@ -527,13 +527,13 @@ const temTudo=id=>{let q=tem(id);const c=L=>{for(const s of L||[])if(s.id==id)q+
 function ganhaCerto(id,n=1){const r=poe(S.bag,cap(),id,n);if(r)S.bag.push({id,n:r});conta('g_'+id,n);texto(S.x,S.y-50,`+${n} ${ITENS[id].n}`)}
 
 // ---------- forno com tempo: L = fila de fornadas, t = início da primeira, p = o que está pronto ----------
-let fornoS=null,mesaS=null;const botaoM=()=>'<div class="stk" style="margin-top:14px"><button class="btn alt" data-a="pegaobra">Guardar na mochila para mudar de lugar</button></div>';const recF=id=>RECEITAS.find(r=>r.st=='forno'&&r.id==id),prontoF=s=>Object.values(s.f?.p||{}).reduce((a,b)=>a+b,0);
-function fornoAnda(s){const f=s.f;if(!f?.L.length)return;while(f.L.length&&S.clock-f.t>=TEMPO_FORNO[f.L[0]]){const id=f.L.shift();f.t+=TEMPO_FORNO[id];f.p[id]=(f.p[id]||0)+(recF(id).q||1);if(!f.L.length&&Z?.id=='abrigo'){aviso('O forno terminou. Recolha o que está pronto.');toca('cria')}}}
+let fornoS=null,mesaS=null;const botaoM=()=>'<div class="stk" style="margin-top:14px"><button class="btn alt" data-a="pegaobra">Guardar na mochila para mudar de lugar</button></div>';const recF=id=>RECEITAS.find(r=>FOGO[r.st]&&r.id==id),prontoF=s=>Object.values(s.f?.p||{}).reduce((a,b)=>a+b,0);
+function fornoAnda(s){const f=s.f;if(!f?.L.length)return;while(f.L.length&&S.clock-f.t>=TEMPO_FORNO[f.L[0]]){const id=f.L.shift();f.t+=TEMPO_FORNO[id];f.p[id]=(f.p[id]||0)+(recF(id).q||1);if(!f.L.length&&Z?.id=='abrigo'){aviso(FOGO[s.t].fim);toca('cria')}}}
 const faltaF=f=>Math.max(1,Math.ceil(f.L.reduce((a,id)=>a+TEMPO_FORNO[id],0)-(S.clock-f.t)));
 // fornada atual: quanto já andou (0 a 1) e quantos segundos faltam
 const atualF=f=>{const d=TEMPO_FORNO[f.L[0]],q=clamp(S.clock-f.t,0,d);return{id:f.L[0],k:q/d,s:Math.max(1,Math.ceil(d-q))}},tempoF=s=>s<60?`${s} s`:`${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`;
-function filaF(f){if(!f.L.length)return'<p style="font-weight:500">O forno está livre.</p>';const a=atualF(f),I=ITENS[a.id],tot=f.L.reduce((q,id)=>q+TEMPO_FORNO[id],0),fal=faltaF(f),n={},barra=(k,t)=>`<div class="fb" role="progressbar" aria-label="${t}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(k*100)}"><i style="width:${(k*100).toFixed(1)}%"></i></div>`;for(const id of f.L.slice(1))n[id]=(n[id]||0)+1;
-  return`<h3>No fogo</h3><div class="row"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${I.s}</svg></div><div style="flex:1"><div class="fl"><span>${I.n}${recF(a.id).q?` (${recF(a.id).q})`:''}</span><b id="foS">${tempoF(a.s)}</b></div>${barra(a.k,I.n)}</div></div>${f.L.length>1?`<p style="margin:10px 0 6px;font-weight:500">Na fila, ${f.L.length-1} de ${MAX_FORNO-1}. Tudo pronto em <b id="foT">${tempoF(fal)}</b>.</p><div class="ing">${Object.keys(n).map(k=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${ITENS[k].s}</svg>${ITENS[k].n} <b>${n[k]}</b></span>`).join('')}</div>`:''}`}
+function filaF(f,F){if(!f.L.length)return`<p style="font-weight:500">${F.livre}</p>`;const a=atualF(f),I=ITENS[a.id],tot=f.L.reduce((q,id)=>q+TEMPO_FORNO[id],0),fal=faltaF(f),n={},barra=(k,t)=>`<div class="fb" role="progressbar" aria-label="${t}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(k*100)}"><i style="width:${(k*100).toFixed(1)}%"></i></div>`;for(const id of f.L.slice(1))n[id]=(n[id]||0)+1;
+  return`<h3>No fogo</h3><div class="row"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${I.s}</svg></div><div style="flex:1"><div class="fl"><span>${I.n}${recF(a.id).q?` (${recF(a.id).q})`:''}</span><b id="foS">${tempoF(a.s)}</b></div>${barra(a.k,I.n)}</div></div>${f.L.length>1?`<p style="margin:10px 0 6px;font-weight:500">Na fila, ${f.L.length-1} de ${F.max-1}. Tudo pronto em <b id="foT">${tempoF(fal)}</b>.</p><div class="ing">${Object.keys(n).map(k=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${ITENS[k].s}</svg>${ITENS[k].n} <b>${n[k]}</b></span>`).join('')}</div>`:''}`}
 // barra em cima do forno, para acompanhar enquanto joga
 function barraF(g,x,y,f){const a=atualF(f),i=icone(a.id),t=tempoF(a.s);rr(g,x-40,y-11,80,22,11,'#34160f');el(g,x-29,y,9.500,9.500,'#f6e6c6');if(i.complete&&i.naturalWidth)g.drawImage(i,x-36,y-7,14,14);rr(g,x-16,y+3,50,5,2.500,'#7a4a34');const w=50*a.k;if(w>1)rr(g,x-16,y+3,w,5,Math.min(2.500,w/2),'#ffc21f');g.save();g.fillStyle='#fff';g.font='800 11px "Nunito Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+9,y-3);g.restore()}
 // com o painel do forno aberto o resto do jogo espera, mas os fornos continuam
@@ -542,15 +542,15 @@ const marcaFo=f=>f?f.L.length+'|'+Object.values(f.p).join():'';
 function fornoAberto(dt){for(const k in S.base.st){const f=S.base.st[k].f;if(f?.L.length)f.t-=dt}const s=fornoS;if(!s?.f)return;fornoAnda(s);
   if(marcaFo(s.f)!=fornoV){if(dedo)return;const b=$('pbody'),y=b.scrollTop,q=document.activeElement?.dataset?.a;telaForno();b.scrollTop=y;if(q)b.querySelector(`[data-a="${q}"]`)?.focus({preventScroll:true});return}
   if(!s.f.L.length)return;const a=atualF(s.f),b=$('pbody').querySelector('.fb');if(!b)return;b.firstChild.style.width=(a.k*100).toFixed(1)+'%';b.setAttribute('aria-valuenow',Math.round(a.k*100));const pos=(i,t)=>{const o=$(i);if(o&&o.textContent!=t)o.textContent=t};pos('foS',tempoF(a.s));pos('foT',tempoF(faltaF(s.f)))}
-function telaForno(s){s=fornoS=s||fornoS;if(!s)return fecha();fornoAnda(s);fornoV=marcaFo(s.f);const f=s.f||{L:[],p:{}},pr=Object.keys(f.p).filter(k=>f.p[k]),livre=MAX_FORNO-f.L.length;
-  open('forno','Forno',`${pr.length?`<h3>Pronto</h3><div class="ing">${pr.map(k=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${ITENS[k].s}</svg>${ITENS[k].n} <b>${f.p[k]}</b></span>`).join('')}</div><div class="stk" style="margin-top:8px"><button class="btn" data-a="frec">Recolher</button></div>`:''}
-  ${filaF(f)}
-  <p style="font-weight:500">Ele trabalha enquanto você faz outras coisas, mesmo longe do abrigo. Com este painel aberto, só o forno continua: fome, sede e infectados esperam.</p>
-  ${RECEITAS.map((r,i)=>{if(r.st!='forno')return'';const n5=Object.keys(r.c).every(k=>tem(k)>=r.c[k]*5);return`<div class="row"><div class="ic"><svg viewBox="0 0 24 24">${ITENS[r.id].s}</svg></div><div>${ITENS[r.id].n}${r.q?` (${r.q})`:''}<small>${TEMPO_FORNO[r.id]} segundos</small>${custoI(r.c)}</div><span class="b2"><button class="btn" data-a="fun:${i}:1" ${pode(r.c)&&livre?'':'disabled'}>Fundir</button><button class="btn alt" data-a="fun:${i}:5" ${n5&&livre>4?'':'disabled'}>Fundir 5</button></span></div>`}).join('')}${botaoM()}`)}
-function funde(i,n){const r=RECEITAS[i],s=fornoS;if(!s||!Object.values(S.base.st).includes(s))return;fornoAnda(s);const f=s.f=s.f||{t:0,L:[],p:{}};
-  for(;n>0&&pode(r.c)&&f.L.length<MAX_FORNO;n--){for(const k in r.c)tira(k,r.c[k]);if(!f.L.length)f.t=S.clock;f.L.push(r.id)}toca('cria');save();telaForno()}
+function telaForno(s){s=fornoS=s||fornoS;if(!s)return fecha();fornoAnda(s);fornoV=marcaFo(s.f);const f=s.f||{L:[],p:{}},pr=Object.keys(f.p).filter(k=>f.p[k]),F=FOGO[s.t],livre=F.max-f.L.length;
+  open('forno',OBRAS[s.t].n,`${pr.length?`<h3>Pronto</h3><div class="ing">${pr.map(k=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${ITENS[k].s}</svg>${ITENS[k].n} <b>${f.p[k]}</b></span>`).join('')}</div><div class="stk" style="margin-top:8px"><button class="btn" data-a="frec">Recolher</button></div>`:''}
+  ${filaF(f,F)}
+  <p style="font-weight:500">${F.ele} trabalha enquanto você faz outras coisas, mesmo longe do abrigo. Com este painel aberto, ${F.so}: fome, sede e infectados esperam.</p>
+  ${RECEITAS.map((r,i)=>{if(r.st!=s.t)return'';const n5=Object.keys(r.c).every(k=>tem(k)>=r.c[k]*5);return`<div class="row"><div class="ic"><svg viewBox="0 0 24 24">${ITENS[r.id].s}</svg></div><div>${ITENS[r.id].n}${r.q?` (${r.q})`:''}<small>${s.t=='fogueira'?r.d+' ':''}${TEMPO_FORNO[r.id]} segundos</small>${custoI(r.c)}</div><span class="b2"><button class="btn" data-a="fun:${i}:1" ${pode(r.c)&&livre?'':'disabled'}>${F.verbo}</button><button class="btn alt" data-a="fun:${i}:5" ${n5&&livre>4?'':'disabled'}>${F.verbo} 5</button></span></div>`}).join('')}${botaoM()}`)}
+function funde(i,n){const r=RECEITAS[i],s=fornoS;if(!s||r?.st!=s.t||!Object.values(S.base.st).includes(s))return;fornoAnda(s);const f=s.f=s.f||{t:0,L:[],p:{}};let q=0;
+  for(;n>0&&pode(r.c)&&f.L.length<FOGO[s.t].max;n--){for(const k in r.c)tira(k,r.c[k]);if(!f.L.length)f.t=S.clock;f.L.push(r.id);q++}if(q)aviso(`${ITENS[r.id].n}${q>1?` (${q})`:''} ${FOGO[s.t].no}`);toca('cria');save();telaForno()}
 function recolheF(){const s=fornoS,p=s?.f?.p;if(!p)return;let cheio=false;for(const k in p){const g=p[k]-poe(S.bag,cap(),k,p[k]);if(!g){cheio=true;continue}if((p[k]-=g)>0)cheio=true;else delete p[k];const n=Math.ceil(g/(recF(k)?.q||1));conta('c_'+k,n);if(k=='carvao')conta('g_carvao',g);xp(6*n)}
-  toca('pega');if(cheio)aviso('Mochila cheia. O resto fica no forno.');save();telaForno()}
+  toca('pega');if(cheio)aviso(`Mochila cheia. O resto fica ${FOGO[s.t].no}.`);save();telaForno()}
 
 // ---------- mesa de reciclagem ----------
 let recI=-1;const recDe=id=>RECEITAS.find(r=>r.id==id);
@@ -805,9 +805,9 @@ const pool=document.createElement('canvas'),PG=pool.getContext('2d');
 const principal=it=>{const q={};let m=null;for(const s of it||[]){q[s.id]=(q[s.id]||0)+s.n;if(!m||q[s.id]>q[m])m=s.id}return m};
 const imgI={},icone=id=>{if(!imgI[id]){const i=imgI[id]=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96">${ITENS[id].s}</svg>`)}return imgI[id]};
 const aguaC=s=>clamp(Math.floor((S.clock-s.c)/60),0,4);// águas prontas no coletor
-function placas(g,P){if(Z.id!='abrigo')return;for(const k in S.base.st){const s=S.base.st[k];const id=ehBau(s.t)?principal(s.it):s.t=='horta'&&faseH(s,S.clock)==1?PLANTAS[s.p].g:s.t=='coletor'&&aguaC(s)?'agua':s.t=='forno'?(fornoAnda(s),Object.keys(s.f?.p||{})[0]):null;if(s.t=='forno'&&s.f?.L.length){const[a,b]=k.split(',').map(Number),[x,y]=P(a*C+24,b*C+24,1);barraF(g,x,y-(id?34:0),s.f)}if(!id)continue;const[a,b]=k.split(',').map(Number),[x,y]=P(a*C+24,b*C+24,s.t=='coletor'||s.t=='forno');
+function placas(g,P){if(Z.id!='abrigo')return;for(const k in S.base.st){const s=S.base.st[k];const id=ehBau(s.t)?principal(s.it):s.t=='horta'&&faseH(s,S.clock)==1?PLANTAS[s.p].g:s.t=='coletor'&&aguaC(s)?'agua':FOGO[s.t]?(fornoAnda(s),Object.keys(s.f?.p||{})[0]):null;if(FOGO[s.t]&&s.f?.L.length){const[a,b]=k.split(',').map(Number),[x,y]=P(a*C+24,b*C+24,s.t=='forno');barraF(g,x,y-(id?34:0),s.f)}if(!id)continue;const[a,b]=k.split(',').map(Number),[x,y]=P(a*C+24,b*C+24,s.t=='coletor'||s.t=='forno');
   ph(g,`M${x-6} ${y+13}h12l-6 8z`,'#34160f');el(g,x,y,18,18,'#34160f');el(g,x,y,15.5,15.5,'#f6e6c6');const i=icone(id);if(i.complete&&i.naturalWidth)g.drawImage(i,x-12,y-12,24,24);
-  if(s.t=='coletor'||s.t=='forno'){el(g,x+14,y-13,9,9,'#34160f');el(g,x+14,y-13,7.500,7.500,'#2c86a8');g.fillStyle='#fff';g.font='800 12px "Nunito Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s.t=='forno'?prontoF(s):aguaC(s),x+14,y-12.500);g.textAlign='start';g.textBaseline='alphabetic'}}}
+  if(s.t=='coletor'||FOGO[s.t]){el(g,x+14,y-13,9,9,'#34160f');el(g,x+14,y-13,7.500,7.500,'#2c86a8');g.fillStyle='#fff';g.font='800 12px "Nunito Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(FOGO[s.t]?prontoF(s):aguaC(s),x+14,y-12.500);g.textAlign='start';g.textBaseline='alphabetic'}}}
 function desenha3(dt){
   const g=X,P=M3D.proj,al=obra?null:alvoUso(),pa=al&&(al.n||(al.g?S.grave:null)),tm=1/Math.max(.62,Math.min(W,H)>700?.7:.9);desenha.a=al;
   M3D.quadro({fant:lugarF(),caindo,partindo,solta1,merc:S.ev?.k=='merc'?alvoEv():null,lua:temEv('lua'),chuva:temEv('chuva'),mao:naMao(),S,Z,en,shots,T,cam,face,anda:walk!=desenha3.w,swing,acao:gesto,hurtT,shake,obra,vivo:n=>vivo(n)||n.cai>T,BICHOS,grave:aqui()?S.grave:null,alvo:pa?{x:pa.x,y:pa.y,r:COISAS[pa.k]?.r||12}:null},dt);desenha3.w=walk;
@@ -894,7 +894,7 @@ function alvoMissao(){
   const nos=(ks,b)=>{let o=null,bd=1e9;for(const n of Z.nodes){const T=COISAS[n.k].tool;if(!ks.includes(n.k)||!vivo(n)||(T&&!temT(T)))continue;const d=hyp(n.x-S.x,n.y-S.y);if(d<bd){bd=d;o=n}}if(b)for(const e of en)if(e.k==b){const d=hyp(e.x-S.x,e.y-S.y);if(d<bd){bd=d;o=e}}return o};
   const falta=c=>{for(const k in c)if(tem(k)<c[k])return FONTES[k]?nos(...FONTES[k]):null;return null};
   if(t=='g')return nos(...FONTES[id]);if(t=='k')return nos([],id=='javali'?id:'lento');
-  if(id=='carne'){const f=falta({carnec:1,madeira:1});if(f||Z.id!='abrigo')return f;for(const k in S.base.st)if(S.base.st[k].t=='fogueira'){const[x,y]=k.split(',');return{x:x*C+24,y:y*C+24}}return null}
+  if(id=='carne'){if(Z.id=='abrigo')for(const k in S.base.st){const f=S.base.st[k].f;if(f&&(f.p.carne||f.L.includes('carne'))){const[x,y]=k.split(',');return{x:x*C+24,y:y*C+24}}}const f=falta({carnec:1,madeira:1});if(f||Z.id!='abrigo')return f;for(const k in S.base.st)if(S.base.st[k].t=='fogueira'){const[x,y]=k.split(',');return{x:x*C+24,y:y*C+24}}return null}
   if(t=='b')return falta(OBRAS[id].c);if(t=='c'||t=='e'){if(temT(id))return null;const q=RECEITAS.find(q=>q.id==id);return q&&falta(q.c)}
   return null;
 }
@@ -1043,7 +1043,7 @@ $('pbody').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)re
   else if(a=='nao'){if(playing)painel('menu');else{panel=null;$('veil').hidden=true}}
   else if(a=='remoto'){if(gidDe(S)!=gidDe(remote))guardaJogo(S);S=remote;remote=null;frozen=false;panel=null;$('veil').hidden=true;comeca(false)}
   else if(a=='daqui'){if(gidDe(S)!=gidDe(remote))guardaJogo(remote);S.rev=Math.max(S.rev,remote.rev)+1;remote=null;frozen=false;panel=null;$('veil').hidden=true;save()}
-  else if(a[0]=='c'){const r=RECEITAS[+a.slice(1)];if(!r||r.st=='forno'||r.st=='oficina'||!pode(r.c))return;const copia=structuredClone(S.bag);for(const k in r.c)tira(k,r.c[k]);if(poe(S.bag,cap(),r.id,r.q||1)){S.bag=copia;return aviso('Mochila cheia')}conta('c_'+r.id);if(r.id=='carvao')conta('g_carvao');xp(6);aviso('Criado: '+ITENS[r.id].n);toca('cria');painel(panel=='usos'?'usos':'craft',estacao)}
+  else if(a[0]=='c'){const r=RECEITAS[+a.slice(1)];if(!r||FOGO[r.st]||r.st=='oficina'||!pode(r.c))return;const copia=structuredClone(S.bag);for(const k in r.c)tira(k,r.c[k]);if(poe(S.bag,cap(),r.id,r.q||1)){S.bag=copia;return aviso('Mochila cheia')}conta('c_'+r.id);if(r.id=='carvao')conta('g_carvao');xp(6);aviso('Criado: '+ITENS[r.id].n);toca('cria');painel(panel=='usos'?'usos':'craft',estacao)}
   else if(a[0]=='o'){obra=a.slice(1);fecha();obraTxt()}
   else if(a[0]=='v'){if(en.some(e=>e.ag&&hyp(e.x-S.x,e.y-S.y)<330))return aviso('Há perigo perto demais para viajar');if(a=='vvale:4'){if(!motoPronta()||S.lvl<REGIOES.vale.l||!tem('gasolina'))return;tira('gasolina',1)}S.food=Math.max(0,S.food-6);S.water=Math.max(0,S.water-8);const[zi,zn]=a.slice(1).split(':');entra(zi,true,+zn||1);obraTxt();fecha();const fr=protecao()<[0,0,.25,.5,.6][Z.nv]||Z.nv>1&&(NV_ARMA[S.eq.w?.id]||0)<Math.min(2,Z.nv-1);aviso(REGIOES[Z.id].n+nvT(Z.id,Z.nv)+(fr?'. Seu equipamento é fraco para este lugar!':''))}
 };
