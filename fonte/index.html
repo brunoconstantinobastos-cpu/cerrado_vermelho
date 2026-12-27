@@ -58,6 +58,8 @@ html.cheia,.cheia body{height:var(--tela)}.cheia body{position:relative;transfor
 .act:disabled{opacity:.5}
 #build{position:absolute;left:10px;right:10px;bottom:max(14px,var(--ab));background:var(--bone);border-radius:14px;padding:10px;pointer-events:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #build p{margin:0;flex:1 1 160px;font-size:14px}
+@media(max-width:520px){#build p{flex-basis:100%}#build .btn{flex:1}}
+.fl{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.fb{height:12px;border-radius:6px;background:#34160f33;overflow:hidden}.fb i{display:block;height:100%;border-radius:6px;background:#ef6a24}
 #toast{position:fixed;z-index:9;pointer-events:none;left:50%;top:32%;transform:translateX(-50%);width:max-content;max-width:84vw;text-align:center;background:#34160fe6;color:#fff;border-radius:12px;padding:9px 16px;opacity:0;transition:opacity .2s}
 #toast.on{opacity:1}
 .btn{min-height:44px;padding:8px 16px;border-radius:11px;background:var(--ipe);font-weight:800;box-shadow:0 3px 0 #b77f00}
@@ -116,7 +118,7 @@ textarea{display:block;width:100%;resize:none;border:0;border-radius:10px;paddin
  <div id="where"><span id="onde"></span><b id="horda"></b></div><button id="quest"><span></span><small>Toque para ver a dica</small></button>
  <div id="tabs"><button data-p="bag">Mochila</button><button data-p="craft">Criar</button><button data-p="build">Construir</button><button data-p="map">Mapa</button><button data-p="diario">Diário</button><button id="tPed" data-p="pedidos" hidden>Pedidos</button><button data-p="menu" style="grid-column:-2">Menu</button><button id="evento" data-p="evento" hidden></button></div>
  <div id="acts"><button class="act" id="bTroca" hidden></button><button class="act" id="bAuto">Auto</button><button class="act" id="bUse">Usar</button><button class="act" id="bAtk">Atacar</button></div>
- <div id="build" hidden><p id="btxt"></p><button class="btn alt" id="bGua">Guardar</button><button class="btn alt" id="bDem">Demolir</button><button class="btn" id="bEnd">Concluir</button></div>
+ <div id="build" hidden><p id="btxt"></p><button class="btn alt" id="bGira" hidden>Girar</button><button class="btn" id="bPoe" hidden>Colocar</button><button class="btn alt" id="bGua">Guardar</button><button class="btn alt" id="bDem">Demolir</button><button class="btn" id="bEnd">Concluir</button></div>
 </div>
 <div id="start">
  <div id="sbox"><h1><span>Cerrado</span><span>Vermelho</span></h1>
