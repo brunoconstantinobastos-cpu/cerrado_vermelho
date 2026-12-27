@@ -9,6 +9,9 @@ Object.assign(OBRAS,{
  medica:{n:'Mesa médica',c:{madeira:10,pano:6,ferro:2},l:5,hp:110,d:'Faz kits médicos e bandagens que rendem mais.',s:P('M2 11h20v4H2z','#e8e2d6')+P('M4 15h3v6H4zM17 15h3v6h-3z','#9aa4aa')+P('M7 3h10v8H7z','#fffaf0')+P('M11 4h2v2h2v2h-2v2h-2V8H9V6h2z','#d8301f')},
  recicla:{n:'Mesa de reciclagem',c:{ferro:6,sucata:12,pedra:6},l:6,hp:150,d:'Desmonta armas, ferramentas e trajes que sobram em parte do material.',s:P('M3 9h18v12H3z','#5f6b74')+P('M6 3h12l-2 6H8z','#93a0a9')+L('M8 17l2-4h4l2 4M9 17h6','#8fd04a',2)},
  oficina:{n:'Oficina',c:{pedra:40,madeirad:16,aco:14,ferragem:14,circuito:6},l:14,hp:300,light:120,d:'Para montar veículos. Precisa de uma planta.',s:P('M3 4h18v7H3z','#6a3b18')+P('M2 14h20v7H2z','#5f6b74')+L('M7 6v3M12 5l3 4','#c0cbd2',2)+P('M9 15h6v5H9z','#ffc21f')}});
+// construções que podem voltar para a mochila e ir para outro lugar do abrigo
+const MOVEL=['bau','baug','fogueira','coletor','horta','forno',...Object.keys(MESAS)];
+for(const k of MOVEL)ITENS[k]=ITENS[k]||{n:OBRAS[k].n,nota:'Coloque de novo em qualquer lugar do abrigo',s:OBRAS[k].s};
 const ONDE_FAZ={fogueira:'na fogueira',forno:'no forno',marcenaria:'na mesa de marcenaria',costura:'na mesa de costura',armeiro:'na bancada de armas',medica:'na mesa médica',oficina:'na oficina'};
 for(const r of RECEITAS){if(['arco','flecha','maca','machadof','picaretaf','facao','guerra'].includes(r.id))r.st='marcenaria';if(r.tj||r.id=='mochila'||r.id=='mochilag')r.st='costura';if(['pistola','escopeta','rifle','municao'].includes(r.id))r.st='armeiro';if(r.id=='kit')r.st='medica'}
 RECEITAS.push({id:'bandagem',q:3,c:{pano:3,fibra:3},l:5,st:'medica',d:ITENS.bandagem.d||'Recupera vida.'});
