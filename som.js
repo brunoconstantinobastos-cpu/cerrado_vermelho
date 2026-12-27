@@ -1,7 +1,7 @@
 // Sons do Cerrado Vermelho: efeitos gravados (som/efeitos.bin), ambientes contínuos e três músicas.
 // O jogo só diz o que aconteceu (SOM.toca) e, a cada quadro, como está o mundo (SOM.quadro).
 {
-const SOM=window.SOM={vol:{ef:.8,am:.7,mu:.5},mudo:false,log:null};
+const SOM=window.SOM={vol:{ef:.8,am:.7,mu:.5,vo:1},mudo:false,log:null};
 try{const v=JSON.parse(localStorage.getItem('cv-som'));for(const k in SOM.vol)if(v?.[k]>=0&&v[k]<=1)SOM.vol[k]=v[k]}catch{}
 let A=null,sai,bus={},dados=null,B={},ult={},vozes=0,camas={},mus={},ouv={x:0,y:0},abrindo=null,faixa='',quente=0;
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),rd=Math.random;
@@ -14,7 +14,7 @@ function abre(){
   try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
   A.resume?.().catch(()=>{});const c=A.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;c.attack.value=.004;c.release.value=.2;sai=A.createGain();// o último estágio arredonda os picos, para nunca estourar
   const l=A.createWaveShaper(),q=new Float32Array(2049);for(let i=0;i<2049;i++){const x=(i/1024-1)*3,a=Math.abs(x);q[i]=Math.sign(x)*(a<.6?a:.6+.36*Math.tanh((a-.6)/.36))}l.curve=q;const e=A.createGain();e.gain.value=.8/3;SOM.fim=l;sai.connect(c).connect(e).connect(l).connect(A.destination);sai.gain.value=SOM.mudo?0:1;
-  for(const k of['ef','am','mu']){bus[k]=A.createGain();bus[k].gain.value=nivel(SOM.vol[k]);bus[k].connect(sai)}
+  for(const k of['ef','am','mu','vo']){bus[k]=A.createGain();bus[k].gain.value=nivel(SOM.vol[k]);bus[k].connect(sai)}
   abrindo=carrega()}
 async function carrega(){const b=await efe;if(!b)return;const n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));
   // poucos por vez, para não travar o celular
@@ -34,8 +34,15 @@ SOM.toca=(n,{x,y,v=1,r=1,min=.03,at=0,alc=260,var:va=.06}={})=>{
   if(x!=null){const dx=x-ouv.x,d=Math.hypot(dx,y-ouv.y);if(d>alc*3.2)return;v*=1/(1+(d/alc)**2);pan=lim(dx/420,-.8,.8)}if(v<.012)return;
   ult[n]={t,i};const q=L[i],s=A.createBufferSource(),g=A.createGain();s.buffer=q.a;s.playbackRate.value=r*(1+(rd()*2-1)*va);g.gain.value=v*(.88+rd()*.24);let f=s.connect(g);if(pan&&A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=pan;f=f.connect(p)}f.connect(bus.ef);vozes++;s.onended=()=>vozes--;s.start(t+at,q.s)};
 /* ---------- volumes ---------- */
-SOM.ajusta=(k,v)=>{SOM.vol[k]=lim(v,0,1);if(A)vai(bus[k],nivel(SOM.vol[k]),.04);try{localStorage.setItem('cv-som',JSON.stringify(SOM.vol))}catch{}};
-SOM.cala=m=>{if(m==SOM.mudo)return;SOM.mudo=m;if(A)vai(sai,m?0:1,.05)};
+SOM.ajusta=(k,v)=>{SOM.vol[k]=lim(v,0,1);if(A)vai(bus[k],nivel(SOM.vol[k])*(fal&&(k=='am'||k=='mu')?.28:1),.04);if(k=='vo'&&!SOM.vol.vo)SOM.calaFala();try{localStorage.setItem('cv-som',JSON.stringify(SOM.vol))}catch{}};
+SOM.cala=m=>{if(m==SOM.mudo)return;SOM.mudo=m;if(m)SOM.calaFala();if(A)vai(sai,m?0:1,.05)};
+/* ---------- falas da história: baixam a música enquanto tocam ---------- */
+let fal=null;SOM.narra=()=>!!SOM.vol.vo&&!SOM.mudo;
+const fundo=v=>{for(const k of['am','mu'])if(bus[k])vai(bus[k],nivel(SOM.vol[k])*v,.3)};
+SOM.calaFala=()=>{const f=fal;fal=null;if(f?.s)try{f.s.stop()}catch{}if(f)fundo(1)};
+SOM.fala=async id=>{SOM.calaFala();if(!A||!SOM.narra())return;const f=fal={id,t:null};try{const b=await A.decodeAudioData(await pega('voz/'+id+'.mp3'));if(fal!=f)return;const s=f.s=A.createBufferSource();s.buffer=b;s.connect(bus.vo);s.onended=()=>{if(fal==f){fal=null;fundo(1)}};fundo(.28);f.t=A.currentTime+.05;s.start(f.t)}catch(e){console.warn('fala',id,e);if(fal==f)fal=null}};
+// o que está tocando e há quantos segundos
+SOM.falando=()=>fal&&{id:fal.id,t:fal.t==null?-1:A.currentTime-fal.t};
 /* ---------- músicas: entram e saem aos poucos ---------- */
 const DUR={dia:82.285714,noite:80,luta:34.285714};
 function musica(n){if(n==faixa||!A)return;faixa=n;for(const k in mus)vai(mus[k].g,k==n?1:0,k==n?(n=='luta'?.5:1.6):(k=='luta'?1.8:1.1));if(n&&!mus[n]){mus[n]={};mus[n].g=A.createGain();mus[n].g.gain.value=0;mus[n].g.connect(bus.mu);pega('som/'+n+'.mp3').then(b=>A.decodeAudioData(b)).then(b=>{const g=emLaco(b,DUR[n],mus[n].g);g.gain.value=1;if(faixa==n)vai(mus[n].g,1,n=='luta'?.5:1.6)}).catch(e=>{console.warn('música',n,e);delete mus[n];if(faixa==n)faixa=''})}}
@@ -61,7 +68,7 @@ SOM.quadro=(J,dt)=>{SOM.cala(!!J.S.mudo);if(!A)return;const{S,Z,en,T}=J;ouv=S;
   for(const[k,a]of J.portas||[]){if(porta[k]!=null&&porta[k]!=a)SOM.toca(a?'porta':'porta_f',{v:.9,min:.25});porta[k]=a}
   if((uiT+=dt)<.2)return;const pa=uiT;uiT=0;
   // ambiente: hora do dia, região e o que está por perto
-  const n=J.noite,c=Z.id=='cidade',p=Z.id=='pedreira',m=Z.id=='mata',pr=(d,a)=>lim(1-d/a,0,1)**1.4;
+  const n=J.noite,c=Z.id=='cidade'||Z.id=='vale',p=Z.id=='pedreira',m=Z.id=='mata',pr=(d,a)=>lim(1-d/a,0,1)**1.4;
   cama('l_passaros',(1-n)*(c?.12:p?.2:m?.95:.7));cama('l_mata',(1-n)*(m?.8:c||p?0:.45));cama('l_vento',c?.95:p?.8:.28+n*.15);cama('l_grilos',n*(c?.35:.9));cama('l_grilos2',n*(m?.8:c?.1:.45));cama('l_fogo',pr(J.fogo,330)*1.1);cama('l_agua',pr(J.agua,330)*.8);cama('l_chuva',J.chuva?.9:0);if(J.chuva&&!J.pausa&&rd()<pa/16)SOM.toca('trovao',{v:.7,min:6,var:.2});
   if((ambT-=pa)<0&&!J.pausa){ambT=9+rd()*14;const x=S.x+(rd()<.5?-1:1)*(180+rd()*200),y=S.y-150;if(J.agua<450&&(n>.4||rd()<.3))SOM.toca('sapo',{x,y,v:.8,alc:350});else if((c||p)&&n<.5)SOM.toca('corvo',{x,y,alc:400,var:.12});else if(n>.5)SOM.toca('zumbi',{x:x+(x>S.x?260:-260),y,v:.5,r:.82,alc:400})}
   // música: a de combate segura uns segundos depois que o perigo passa

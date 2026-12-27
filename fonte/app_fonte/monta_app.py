@@ -4,9 +4,9 @@ import hashlib,json,re,shutil,sys
 from pathlib import Path
 J,S=Path(sys.argv[1]),Path(sys.argv[2]);F=J/'app_fonte'
 S.mkdir(parents=True,exist_ok=True)
-JS=['dados.js','realista.js','som.js','jogo.js','mundo3d.js','golpes.js','three.module.min.js','modelos.bin']
+JS=['dados.js','historia.js','falas.js','realista.js','som.js','jogo.js','mundo3d.js','golpes.js','three.module.min.js','modelos.bin']
 for f in JS:shutil.copy2(J/f,S/f)
-for d in['tex','som']:shutil.copytree(J/d,S/d,dirs_exist_ok=True)
+for d in['tex','som','voz']:shutil.copytree(J/d,S/d,dirs_exist_ok=True)
 for d in['fontes','icones']:shutil.copytree(F/d,S/d,dirs_exist_ok=True)
 shutil.copy2(F/'app.js',S/'app.js')
 h=(J/'index.html').read_text()
