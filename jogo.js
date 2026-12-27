@@ -322,10 +322,27 @@ function coleta(n){
   const as=ACHA_SEM[n.k];if(as)for(const[i,c]of[...(as['']||[]),...(as[Z.id]||[])])for(let j=0;j<f;j++)if(rnd()<c)ganha(i,1);
   if(t)gasta(t,t==S.eq.w||t==S.eq.w2);
   // o som bate junto com a lâmina na animação, não no toque do botão
-  if(D.tool){toca('pesado',{v:.55});if(D.tool=='machado')n.hp<=0?toca('cai',{at:.13}):toca('machado',{at:.13});else n.hp<=0?toca('racha',{at:.13}):toca(n.k=='minerio'?'minerio':'picareta',{at:.13})}
+  if(D.tool){toca('pesado',{v:.55});if(D.tool=='machado')n.hp<=0?toca('cai',{at:.13,var:0}):toca('machado',{at:.13});else n.hp<=0?toca('racha',{at:.13}):toca(n.k=='minerio'?'minerio':'picareta',{at:.13})}
   else if(!D.loot)toca({galho:'galho',seixo:'seixo',carro:'lataria'}[n.k]||'folhas',{at:.06});
-  if(n.hp<=0){Z.gone[n.i]=Math.round(S.clock);n.cai=T+q;if(n.k=='carro'){gasolinaDe();pecaMoto('carro')}}
+  if(n.hp<=0){Z.gone[n.i]=Math.round(S.clock);n.cai=T+q;if(D.tool=='machado')tomba(n);if(D.tool=='picareta')n.r0=performance.now()+130;if(n.k=='carro'){gasolinaDe();pecaMoto('carro')}}
 }
+// árvore tombando, para o lado oposto ao do jogador. Segue o relógio de verdade, como o som: estala em 0,13 s e bate no chão 1,58 s depois
+const QUEDA_T=1580,QUEDA_F=2900;
+function tomba(n){const d=hyp(n.x-S.x,n.y-S.y)||1;n.q0=performance.now()+130;n.qx=(n.x-S.x)/d;n.qy=(n.y-S.y)/d;n.qb=0}
+// volta o ângulo (0 em pé, 1 deitada) e quanto já sumiu; nulo quando não está caindo
+function caindo(n){if(!n.q0||vivo(n))return null;const t=performance.now()-n.q0;if(t>QUEDA_F)return null;const u=clamp(t/QUEDA_T,0,1),b=(t-QUEDA_T)/1000;return{a:b<0?.04*u+.96*u**3.4:1-.05*Math.abs(Math.sin(b*9))*Math.exp(-b*7),s:clamp((t-2350)/(QUEDA_F-2350),0,1)}}
+function baqueArvore(n){n.qb=1;if(performance.now()-n.q0>QUEDA_T+300)return;shake=Math.max(shake,.22);for(let i=1;i<6;i++){const x=n.x+n.qx*i*22,y=n.y+n.qy*i*22;lasca(x,y,'#d9c39a',3);if(i>2)lasca(x,y-8,n.k=='ipe'?'#efbd3a':'#6f8a3c',6)}}
+// pedra partindo: racha na pancada, os pedaços caem em volta, ficam no chão e somem
+const CACOS=Array.from({length:7},(_,i)=>{const a=i*.898+.3;return{a,d:15+(i*7%5)*3.4,h:9+(i*5%4)*5,g:(i%2?-1:1)*(1.1+i%3*.7),e:.8+(i*3%4)*.13}}),PARTE_F=2100;
+// f: fenda (0 a 1) antes de partir; v: voo dos pedaços (0 a 1); s: quanto já sumiu
+function partindo(n){if(!n.r0||vivo(n))return null;const t=performance.now()-n.r0;if(t>PARTE_F)return null;return{f:clamp(t/90,0,1),v:clamp((t-90)/380,0,1),s:clamp((t-1550)/(PARTE_F-1550),0,1)}}
+// lugar de cada pedaço: distância do centro, altura (com um quique curto) e giro
+const caco=(q,v)=>{const u=1-(1-v)**2,alto=v<.7?Math.sin(v/.7*Math.PI)*q.h:Math.sin((v-.7)/.3*Math.PI)*q.h*.22;return{x:Math.cos(q.a)*q.d*(.35+.65*u),y:Math.sin(q.a)*q.d*(.35+.65*u),h:alto,g:q.g*u}};
+// no 2D os pedaços são recortes do próprio desenho da pedra
+const fatias={};function fatia(k,s){if(fatias[k]?.s===s)return fatias[k];const L=[],w=s.c.width,h=s.c.height,cx=w*.5,cy=h*.52;for(let i=0;i<7;i++){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),a=CACOS[i].a-.449,b=a+.898;g.beginPath();g.moveTo(cx+(i%3-1)*w*.03,cy);g.lineTo(cx+Math.cos(a)*w,cy+Math.sin(a)*w);g.lineTo(cx+Math.cos(b)*w,cy+Math.sin(b)*w);g.closePath();g.clip();g.drawImage(s.c,0,0);L.push(c)}return fatias[k]={s,L}}
+function pintaPartida(g,n,c){const s=spr(n.k+n.v)||spr(n.k),q=n.s,w=s.w*q,h=s.h*q,x=n.x-w/2,y=n.y-h+s.h*.22*q;g.save();g.globalAlpha=1-c.s;
+  if(!c.v){const j=Math.sin(c.f*20)*1.6;g.drawImage(s.c,x+j,y,w,h);for(let i=0;i<7;i+=2){const a=CACOS[i].a,m=[n.x+j,y+h*.5],r=w*.36*c.f;ln(g,`M${m[0]} ${m[1]}l${Math.cos(a+.3)*r*.5} ${Math.sin(a+.3)*r*.4}l${Math.cos(a-.2)*r*.5} ${Math.sin(a-.2)*r*.4}`,'#1c1210',2)}}
+  else{const F=fatia(n.k+(S.real?'r':'')+n.v,s).L;CACOS.forEach((k,i)=>{const p=caco(k,c.v),m=[n.x+Math.cos(k.a)*w*.22,y+h*.52+Math.sin(k.a)*h*.22];g.save();g.translate(m[0]+p.x*.75,m[1]+p.y*.5-p.h+h*.12*c.v);g.rotate(p.g*.45);g.scale(1-.22*c.v,1-.22*c.v);g.drawImage(F[i],x-m[0],y-m[1],w,h);g.restore()})}g.restore()}
 // sequência de golpes: cada ataque em seguida usa o próximo movimento da arma, e o efeito acontece quando ela encosta
 const TGOLPE={facao:.135,lanca:.14,mao:.115,c_machado:.15,c_picareta:.155};// ao cortar ou quebrar, a ferramenta aparece na mão no lugar da arma e volta logo depois
 let ferr='',ferrT=-9;const naMao=()=>T<ferrT?ferr:S.eq.w?.id;
@@ -437,7 +454,7 @@ function passo(dt){
   for(const e of[...en])if(en.includes(e)){bicho(e,dt,N);if(panel=='fim')return}
   for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;const e=en.find(e=>hyp(e.x-s.x,e.y-14-s.y)<BICHOS[e.k].r+9);if(e){fere(e,s.d);shots.splice(i,1)}else if(s.l<0||Z.ruina.has(key(cel(s.x),cel(s.y))))shots.splice(i,1)}
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.l-=dt;if(f.t!=null)f.y-=34*dt;else{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=420*dt}if(f.l<0)fx.splice(i,1)}
-  for(const n of Z.nodes)if(n.sh>0)n.sh-=dt;
+  for(const n of Z.nodes){if(n.sh>0)n.sh-=dt;if(n.q0&&!n.qb&&performance.now()-n.q0>=QUEDA_T)baqueArvore(n);if(n.r0&&!n.rb&&performance.now()-n.r0>=90){n.rb=1;for(let i=0;i<3;i++)lasca(n.x+(i-1)*14,n.y-12,n.k=='minerio'?'#c8743a':'#b8aca0',5)}}
   cam.x+=(S.x-cam.x)*Math.min(1,dt*8);cam.y+=(S.y-cam.y)*Math.min(1,dt*8);
   if((saveT+=dt)>15)save();
 }
@@ -708,7 +725,7 @@ function placas(g,P){if(Z.id!='abrigo')return;for(const k in S.base.st){const s=
   if(s.t=='coletor'||s.t=='forno'){el(g,x+14,y-13,9,9,'#34160f');el(g,x+14,y-13,7.500,7.500,'#2c86a8');g.fillStyle='#fff';g.font='800 12px "Nunito Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s.t=='forno'?prontoF(s):aguaC(s),x+14,y-12.500);g.textAlign='start';g.textBaseline='alphabetic'}}}
 function desenha3(dt){
   const g=X,P=M3D.proj,al=obra?null:alvoUso(),pa=al&&(al.n||(al.g?S.grave:null)),tm=1/Math.max(.62,Math.min(W,H)>700?.7:.9);desenha.a=al;
-  M3D.quadro({merc:S.ev?.k=='merc'?alvoEv():null,lua:temEv('lua'),chuva:temEv('chuva'),mao:naMao(),S,Z,en,shots,T,cam,face,anda:walk!=desenha3.w,swing,acao:gesto,hurtT,shake,obra,vivo:n=>vivo(n)||n.cai>T,BICHOS,grave:aqui()?S.grave:null,alvo:pa?{x:pa.x,y:pa.y,r:COISAS[pa.k]?.r||12}:null},dt);desenha3.w=walk;
+  M3D.quadro({caindo,partindo,caco,CACOS,merc:S.ev?.k=='merc'?alvoEv():null,lua:temEv('lua'),chuva:temEv('chuva'),mao:naMao(),S,Z,en,shots,T,cam,face,anda:walk!=desenha3.w,swing,acao:gesto,hurtT,shake,obra,vivo:n=>vivo(n)||n.cai>T,BICHOS,grave:aqui()?S.grave:null,alvo:pa?{x:pa.x,y:pa.y,r:COISAS[pa.k]?.r||12}:null},dt);desenha3.w=walk;
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   marcaChefe(g,P);chuva(g);placas(g,(x,y,alto)=>P(x,y,alto?1.85:1.45));{const a=alvoEv();if(a){const[x,y]=P(a.x,a.y,S.ev.k=='merc'?2.15:1.7);marcaEv(g,x,y,a.n)}for(const a of alvosH()){const[x,y]=P(a.x,a.y,a.h);marcaEv(g,x,y,a.n)}}
   for(const e of en){if(!(e.hp<e.max||e.ag))continue;const B=BICHOS[e.k],[x,y]=P(e.x,e.y,B.alt||1.95*(B.s||1)+.1);if(x<-40||y<-40||x>W+40||y>H+40)continue;barraVida(g,e,x,y);if(e.ag&&!grande(e.k)){rr(g,x-9,y-30,18,20,6,'#d8301a');g.fillStyle='#fff';g.fillRect(x-1.5,y-26,3,8);g.fillRect(x-1.5,y-16,3,3)}}
@@ -742,6 +759,8 @@ function desenha(dt=.016){
   if(Z.id=='abrigo'){for(const k in S.base.fl){const[x,y]=k.split(',').map(Number);if(RL){g.drawImage(REAL.tex.piso,x*C,y*C,C+.5,C+.5);continue}g.fillStyle='#c28a4e';g.fillRect(x*C,y*C,C,C);g.fillStyle='#94602c';for(let i=0;i<3;i++)g.fillRect(x*C,y*C+i*16,C,1.500);g.fillRect(x*C+(y%2?14:32),y*C,1.500,16)}
     for(const k in S.base.st){const[x,y]=k.split(',').map(Number);if(vis(x*C,y*C,90))L.push([OBRAS[S.base.st[k].t].soft?y*C+4:y*C+C-4,()=>estrutura(S.base.st[k],x*C,y*C,k)])}}
   for(const k of Z.ruina){const[x,y]=k.split(',').map(Number);if(vis(x*C,y*C,80))L.push([y*C+C-4,()=>{const a=x*C,b=y*C,h=14+(x*7+y*13)%3*9;if(RL)return REAL.bloco(g,'reboco',a,b,h,Z.ruina.has(key(x,y+1)));g.fillStyle='#34160f44';g.fillRect(a+5,b+6,C+4,C);g.fillStyle='#e0cdb4';g.fillRect(a,b-h,C,C);g.fillStyle='#b98f74';g.fillRect(a,b+C-h,C,h);g.fillStyle='#9a4a30';if((x+y)%3==0)g.fillRect(a+10,b+C-h+3,18,Math.max(4,h-8))}])}
+  for(const n of Z.nodes)if(n.q0&&vis(n.x,n.y,260)){const c=caindo(n);if(c)L.push([n.y+4,()=>{const s=spr(n.k+n.v),q=n.s;g.save();g.globalAlpha=1-c.s;g.translate(n.x,n.y);el(g,(n.qx<0?-1:1)*50*q*c.a,3,(20+42*c.a)*q,11*q,'#34160f44');g.rotate((n.qx<0?-1:1)*c.a*1.47);g.drawImage(s.c,0,0,s.c.width,s.c.height*.9,-s.w*q/2,(14-s.h)*q,s.w*q,s.h*q*.9);g.restore()}])}
+  for(const n of Z.nodes)if(n.r0&&vis(n.x,n.y,130)){const c=partindo(n);if(c)L.push([n.y+4,()=>pintaPartida(g,n,c)])}
   for(const n of Z.nodes)if(vivo(n)&&vis(n.x,n.y,130))L.push([n.y+(COISAS[n.k].r?4:-8),()=>{const s=spr(noK(n))||spr(n.k+n.v),q=COISAS[n.k].r?n.s:1,w=s.w*q,h=s.h*q,sx=n.sh>0?Math.sin(n.sh*60)*3:0;const cob=n.k[0]!='c'&&s.h>140&&[S,...en].some(o=>Math.abs(o.x-n.x)<56&&o.y<n.y&&n.y-o.y<130);if(cob)g.globalAlpha=.35;g.drawImage(s.c,n.x-w/2+sx,n.y-h+(s.h>140?14:s.h*.22)*q,w,h);g.globalAlpha=1}]);
   if(aqui()){const G=S.grave;L.push([G.y,()=>{const b=Math.sin(T*4)*4;g.drawImage(spr('mochilaChao').c,G.x-20,G.y-30,40,40);ph(g,`M${G.x-9} ${G.y-54+b}h18l-9 14z`,'#ffc21f')}])}
   for(const e of en)if(vis(e.x,e.y,70))L.push([e.y,()=>{const B=BICHOS[e.k];if(e.k=='javali')porco(e);else if(B.foge)ave2(e);else pessoa(e.x,e.y,{w:e.w,dx:e.dx,dy:e.dy,s:B.s||1,zumbi:1,pele:'#a3b277',pele2:'#7f9158',cab:'#3b3228',camisa:B.shirt,calca:'#4a3b34',hit:e.hit});}]);
